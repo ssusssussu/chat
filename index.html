@@ -118,7 +118,14 @@
 <div class="screen" id="scRooms"><div class="pad">
   <h1 id="roomsTitle">내 방</h1>
   <div id="roomList"></div>
+  <button class="btn sec" id="adminBtn" style="display:none;">⚙️ 사용자 관리</button>
   <button class="btn sec" id="logoutBtn">로그아웃</button>
+</div></div>
+
+<div class="screen" id="scAdmin"><div class="pad">
+  <h1><button class="hbtn" id="adminBack" aria-label="뒤로" style="font-size:24px;padding:0 6px 0 0;">‹</button> 사용자 관리</h1>
+  <p class="sub">새 비밀번호를 넣고 저장하면, 그 사람의 폰·PC는 자동으로 로그아웃되고 새 비밀번호로 다시 로그인해야 해요.</p>
+  <div id="adminList"></div>
 </div></div>
 
 <div class="screen" id="scChat">
@@ -184,10 +191,26 @@
     CONFIG = snap && snap.exists() ? snap.val() : null;
     if(!CONFIG || !CONFIG.setup){ show('#scSetup'); return; }
     const saved = JSON.parse(localStorage.getItem('chat.me')||'null');
-    if(saved && saved.name && CONFIG.users && CONFIG.users[keyOf(saved.name)]){
-      me = CONFIG.users[keyOf(saved.name)];
+    const su = saved && saved.name && CONFIG.users && CONFIG.users[keyOf(saved.name)];
+    if(su && (su.ver||0) === (saved.ver||0)){
+      me = su;
       routeAfterLogin();
-    } else { show('#scLogin'); }
+    } else {
+      if(su){ localStorage.removeItem('chat.me'); loginNote('비밀번호가 바뀌었어요. 새 비밀번호로 다시 로그인해 주세요.'); }
+      show('#scLogin');
+    }
+  }
+  function loginNote(t){ const e=$('#loginErr'); e.textContent='ℹ️ '+t; e.style.display='block'; }
+  // 내 비밀번호가 바뀌면(관리자가 바꾸면) 이 기기는 바로 로그아웃
+  let verRef=null;
+  function watchMyVersion(){
+    if(verRef) verRef.off();
+    verRef=db.ref('config/users/'+keyOf(me.name)+'/ver');
+    verRef.on('value', s=>{
+      const v=s.val()||0, saved=JSON.parse(localStorage.getItem('chat.me')||'null');
+      if(!saved) return;
+      if(v !== (saved.ver||0)){ localStorage.removeItem('chat.me'); localStorage.removeItem('chat.lastRoom'); location.replace(location.pathname); }
+    });
   }
 
   // ---------- setup ----------
@@ -219,13 +242,14 @@
     if(!u){ e.textContent='❌ 대화명 또는 비밀번호가 맞지 않아요.'; e.style.display='block'; return; }
     const h=await sha256(pw);
     if(h!==u.pw){ e.textContent='❌ 대화명 또는 비밀번호가 맞지 않아요.'; e.style.display='block'; return; }
-    me=u; localStorage.setItem('chat.me', JSON.stringify({name:u.name}));
+    me=u; localStorage.setItem('chat.me', JSON.stringify({name:u.name, ver:u.ver||0}));
     $('#liP').value='';
     routeAfterLogin();
   }
   $('#logoutBtn').addEventListener('click', ()=>{ localStorage.removeItem('chat.me'); localStorage.removeItem('chat.lastRoom'); location.reload(); });
 
   function routeAfterLogin(){
+    watchMyVersion();
     const rooms = me.rooms || [];
     const last = localStorage.getItem('chat.lastRoom');
     if(rooms.length===1){ openRoom(rooms[0]); }
@@ -252,8 +276,52 @@
       card.addEventListener('click', ()=>openRoom(id));
       list.appendChild(card);
     });
+    $('#adminBtn').style.display = isAdmin() ? 'block' : 'none';
     show('#scRooms');
   }
+
+  // ---------- 사용자 관리 (관리자 = 처음 설정의 '어른 1') ----------
+  function isAdmin(){ const c=CONFIG.rooms&&CONFIG.rooms.couple; return !!(c && c.members && c.members[0]===me.name); }
+  function showAdmin(){
+    if(!isAdmin()) return;
+    const list=$('#adminList'); list.innerHTML='';
+    const order=(CONFIG.rooms.family.members||[]);
+    order.forEach(name=>{
+      const k=keyOf(name), u=CONFIG.users[k]; if(!u) return;
+      const box=document.createElement('div'); box.className='setup-row';
+      box.innerHTML='<div style="font-weight:500;font-size:15px;margin-bottom:4px;">'+esc(name)+(name===me.name?' (나)':'')+'</div>'
+        +'<div class="role">'+((u.rooms||[]).map(r=>r==='couple'?'1:1 방':'가족 방').join(' + '))+'</div>'
+        +'<input type="password" class="np1" placeholder="새 비밀번호" autocomplete="new-password">'
+        +'<input type="password" class="np2" placeholder="새 비밀번호 한 번 더" autocomplete="new-password">'
+        +'<button class="btn" style="margin-top:10px;padding:11px;font-size:15px;">비밀번호 바꾸기</button>'
+        +'<div class="err"></div>';
+      const err=box.querySelector('.err'), btn=box.querySelector('button');
+      btn.addEventListener('click', async ()=>{
+        err.style.display='none'; err.style.color='';
+        const a=box.querySelector('.np1').value, b=box.querySelector('.np2').value;
+        if(!a){ err.textContent='❌ 새 비밀번호를 넣어주세요.'; err.style.display='block'; return; }
+        if(a!==b){ err.textContent='❌ 두 칸의 비밀번호가 달라요.'; err.style.display='block'; return; }
+        btn.disabled=true;
+        try{
+          const h=await sha256(a), nv=(u.ver||0)+1;
+          if(name===me.name){ localStorage.setItem('chat.me', JSON.stringify({name, ver:nv})); }
+          await db.ref('config/users/'+k).update({pw:h, ver:nv});
+          u.pw=h; u.ver=nv;
+          box.querySelector('.np1').value=''; box.querySelector('.np2').value='';
+          err.style.color='var(--ok)'; err.textContent='✅ 바꿨어요. '+(name===me.name?'다른 기기에선 다시 로그인해야 해요.':esc(name)+'의 기기는 자동으로 로그아웃돼요.'); err.style.display='block';
+        }catch(e){
+          if(name===me.name){ localStorage.setItem('chat.me', JSON.stringify({name, ver:u.ver||0})); }
+          err.textContent='❌ 저장 실패: '+e.message+' (데이터베이스 규칙을 새 버전으로 바꿨는지 확인해 주세요)'; err.style.display='block';
+        }
+        btn.disabled=false;
+      });
+      list.appendChild(box);
+    });
+    show('#scAdmin');
+    try{ history.pushState({v:'admin'}, '', '#admin'); }catch(e){}
+  }
+  $('#adminBtn').addEventListener('click', showAdmin);
+  $('#adminBack').addEventListener('click', ()=>{ if(history.state&&history.state.v==='admin') history.back(); else showRooms(); });
 
   // ---------- chat ----------
   function openRoom(id){
@@ -291,11 +359,12 @@
   window.addEventListener('popstate', ()=>{
     if($('#lightbox').classList.contains('on')){ $('#lightbox').classList.remove('on'); try{ history.pushState({v:'chat'}, '', '#chat'); }catch(e){} return; }
     if($('#scChat').classList.contains('on')) leaveChat();
+    else if($('#scAdmin').classList.contains('on')) showRooms();
   });
   $('#backBtn').addEventListener('click', ()=>{
     if(history.state&&history.state.v==='chat'){ history.back(); } else { leaveChat(); }
   });
-  try{ if(location.hash==='#chat') history.replaceState({v:'list'}, '', location.pathname+location.search); }catch(e){}
+  try{ if(location.hash==='#chat'||location.hash==='#admin') history.replaceState({v:'list'}, '', location.pathname+location.search); }catch(e){}
 
   function addMessage(key, m){
     if(!m || MSGS[key]) return;
