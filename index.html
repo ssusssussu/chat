@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="채팅">
+<meta name="theme-color" content="#111418">
+<link rel="apple-touch-icon" href="__APPLE_ICON__">
+<link rel="manifest" href="__MANIFEST_HREF__">
+<title>채팅</title>
+<style>
+  :root{ --bg:#111418; --panel:#1b2026; --panel2:#232a32; --line:#2d353f; --text:#e7ecf1; --muted:#8b97a5; --me:#2f6df6; --other:#2a333d; --ok:#36d07a; --off:#e2564d; --accent:#2f6df6; --pink:#d4537e; }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;}
+  body{background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; display:flex; flex-direction:column; height:100dvh; overflow:hidden;}
+  .screen{display:none; flex-direction:column; height:100%;}
+  .screen.on{display:flex;}
+  .pad{padding:24px 20px; overflow-y:auto; height:100%; max-width:460px; margin:0 auto; width:100%;}
+  h1{font-size:21px; font-weight:500; margin:4px 0 4px; display:flex; align-items:center; gap:7px;}
+  .sub{color:var(--muted); font-size:13px; line-height:1.6; margin:0 0 20px;}
+  label{display:block; font-size:12.5px; color:var(--muted); margin:14px 0 6px;}
+  input{width:100%; background:var(--panel); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:12px; font-size:16px; font-family:inherit;}
+  .btn{width:100%; background:var(--accent); color:#fff; border:none; border-radius:10px; padding:14px; font-size:16px; font-weight:500; cursor:pointer; margin-top:18px;}
+  .btn:active{opacity:.85;}
+  .btn.sec{background:var(--panel2); color:var(--muted); margin-top:10px;}
+  .err{color:var(--off); font-size:13px; margin-top:12px; display:none; white-space:pre-wrap;}
+  .card{background:var(--panel); border:0.5px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; display:flex; align-items:center; gap:12px; cursor:pointer;}
+  .card:active{background:var(--panel2);}
+  .ic{width:40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; font-size:20px; color:#fff;}
+  .setup-row{background:var(--panel); border:0.5px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px;}
+  .setup-row .role{font-size:12px; color:var(--muted); margin-bottom:8px;}
+  .setup-row input{margin-bottom:8px;}
+  .setup-row input:last-child{margin-bottom:0;}
+  /* chat */
+  header{display:flex; align-items:center; gap:9px; padding:12px 12px; background:var(--panel); border-bottom:0.5px solid var(--line); flex:0 0 auto;}
+  .hbtn{background:none; border:none; color:var(--muted); font-size:20px; cursor:pointer; padding:4px; display:flex;}
+  .dot{width:9px; height:9px; border-radius:50%; background:var(--off); flex:0 0 auto;}
+  .dot.on{background:var(--ok);}
+  .htitle{font-weight:500; font-size:15px;}
+  .hsub{font-size:11px; color:var(--muted);}
+  .grow{flex:1;}
+  #list{flex:1 1 auto; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:7px;}
+  .row{display:flex; flex-direction:column; max-width:80%;}
+  .row.me{align-self:flex-end; align-items:flex-end;}
+  .row.other{align-self:flex-start; align-items:flex-start;}
+  .who{font-size:11px; color:var(--muted); margin:0 4px 2px;}
+  .bubble{padding:9px 12px; border-radius:14px; font-size:15px; line-height:1.45; word-break:break-word; white-space:pre-wrap;}
+  .me .bubble{background:var(--me); color:#fff; border-bottom-right-radius:4px;}
+  .other .bubble{background:var(--other); color:var(--text); border-bottom-left-radius:4px;}
+  .bubble img{max-width:210px; max-height:260px; border-radius:10px; display:block; cursor:pointer;}
+  .me .bubble.img, .other .bubble.img{padding:3px; background:transparent;}
+  .time{font-size:10px; color:var(--muted); margin:2px 5px 0;}
+  .sys{align-self:center; color:var(--muted); font-size:12px; padding:5px 12px; text-align:center;}
+  .notifbar{background:#243042; color:#cfe0ff; font-size:12.5px; padding:8px 14px; text-align:center; cursor:pointer; border-bottom:0.5px solid var(--line);}
+  footer{flex:0 0 auto; display:flex; gap:7px; padding:9px; background:var(--panel); border-top:0.5px solid var(--line); align-items:flex-end;}
+  .cbtn{background:var(--panel2); border:0.5px solid var(--line); color:var(--muted); width:40px; height:40px; border-radius:50%; font-size:18px; cursor:pointer; flex:0 0 auto; display:flex; align-items:center; justify-content:center;}
+  #msg{flex:1; background:var(--panel2); border:0.5px solid var(--line); color:var(--text); border-radius:20px; padding:10px 14px; font-size:15px; font-family:inherit; resize:none; max-height:110px; min-height:40px;}
+  #sendBtn{background:var(--accent); border:none; color:#fff; width:40px; height:40px; border-radius:50%; font-size:17px; cursor:pointer; flex:0 0 auto;}
+  #emojiPanel{display:none; flex-wrap:wrap; gap:2px; padding:8px 10px; background:var(--panel); border-top:0.5px solid var(--line); max-height:150px; overflow-y:auto;}
+  #emojiPanel.on{display:flex;}
+  .emj{font-size:23px; width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:8px;}
+  .emj:active{background:var(--panel2);}
+  #lightbox{display:none; position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:100; align-items:center; justify-content:center; padding:16px;}
+  #lightbox.on{display:flex;}
+  #lightbox img{max-width:100%; max-height:100%; border-radius:8px;}
+  #lightbox .close{position:fixed; top:16px; right:18px; color:#fff; font-size:30px; cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="screen" id="scSetup"><div class="pad">
+  <h1><i>💬</i> 처음 설정</h1>
+  <p class="sub">세 사람의 비밀번호를 정해주세요. 이건 <b>한 번만</b> 하면 돼요. 각자에게 자기 비밀번호를 알려주세요.</p>
+  <div class="setup-row">
+    <div class="role">어른 1 · 1:1 방 + 가족 방</div>
+    <input id="sN1" placeholder="대화명 (예: 쑤쑤)" autocomplete="off">
+    <input id="sP1" type="password" placeholder="비밀번호" autocomplete="new-password">
+  </div>
+  <div class="setup-row">
+    <div class="role">어른 2 · 1:1 방 + 가족 방</div>
+    <input id="sN2" placeholder="대화명 (예: 승승)" autocomplete="off">
+    <input id="sP2" type="password" placeholder="비밀번호" autocomplete="new-password">
+  </div>
+  <div class="setup-row">
+    <div class="role">아이 · 가족 방만</div>
+    <input id="sN3" placeholder="대화명 (예: 민민)" autocomplete="off">
+    <input id="sP3" type="password" placeholder="비밀번호" autocomplete="new-password">
+  </div>
+  <button class="btn" id="setupBtn">설정 완료</button>
+  <div class="err" id="setupErr"></div>
+</div></div>
+
+<div class="screen" id="scLogin"><div class="pad">
+  <h1><i>💬</i> 채팅</h1>
+  <p class="sub">대화명과 비밀번호로 로그인하세요. 이 기기는 다음부터 기억해요.</p>
+  <label>대화명</label>
+  <input id="liN" placeholder="내 대화명" autocomplete="off">
+  <label>비밀번호</label>
+  <input id="liP" type="password" placeholder="비밀번호" autocomplete="current-password">
+  <button class="btn" id="loginBtn">로그인</button>
+  <div class="err" id="loginErr"></div>
+</div></div>
+
+<div class="screen" id="scRooms"><div class="pad">
+  <h1 id="roomsTitle">내 방</h1>
+  <div id="roomList"></div>
+  <button class="btn sec" id="logoutBtn">로그아웃</button>
+</div></div>
+
+<div class="screen" id="scChat">
+  <header>
+    <button class="hbtn" id="backBtn" aria-label="뒤로">‹</button>
+    <span class="dot" id="dot"></span>
+    <div>
+      <div class="htitle" id="chatTitle">방</div>
+      <div class="hsub" id="chatSub"></div>
+    </div>
+    <span class="grow"></span>
+    <button class="hbtn" id="notifBtn" aria-label="알림">🔔</button>
+  </header>
+  <div class="notifbar" id="notifBar" style="display:none;">🔔 눌러서 새 메시지 알림 켜기</div>
+  <div id="list"></div>
+  <div id="emojiPanel"></div>
+  <footer>
+    <button class="cbtn" id="emojiBtn" aria-label="이모티콘">😊</button>
+    <button class="cbtn" id="imgBtn" aria-label="사진">📷</button>
+    <textarea id="msg" rows="1" placeholder="메시지 입력…"></textarea>
+    <button id="sendBtn" aria-label="보내기">➤</button>
+    <input type="file" id="fileInput" accept="image/*" style="display:none;">
+  </footer>
+</div>
+
+<div id="lightbox"><span class="close" id="lbClose">×</span><img id="lbImg" alt="사진"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+(function(){
+  "use strict";
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyD8UTUljNYCzysM3p6UFuq4ONtXa3rWsDc",
+    authDomain: "ssuseungchat.firebaseapp.com",
+    databaseURL: "https://ssuseungchat-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "ssuseungchat",
+    storageBucket: "ssuseungchat.firebasestorage.app",
+    messagingSenderId: "613925931950",
+    appId: "1:613925931950:web:0ce4621d156ca3dea3d63f"
+  };
+  const SALT = "ssuseung-chat-v3";
+  const EMOJIS = ["😀","😄","😊","🥰","😍","😘","😎","🤩","🥳","😅","😂","🤣","🙂","😉","😌","😴","🤔","😮","😢","😭","😤","😠","🥹","😇","👍","👎","👏","🙏","💪","🙌","👌","✌️","🔥","✨","⭐","💯","❤️","🧡","💛","💚","💙","💜","🎉","🎂","☕","🍚"];
+
+  const $ = s => document.querySelector(s);
+  let db, CONFIG=null, me=null, curRoom=null, msgRef=null, connRef=null, unread=0, focused=!document.hidden;
+
+  function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); $(id).classList.add('on'); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function fmtTime(ts){ try{ return new Date(ts).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+  function keyOf(s){ return Array.from(new TextEncoder().encode(s)).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+  async function sha256(s){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(SALT+":"+s)); return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join(''); }
+
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db = firebase.database();
+
+  async function boot(){
+    const snap = await db.ref('config').get().catch(()=>null);
+    CONFIG = snap && snap.exists() ? snap.val() : null;
+    if(!CONFIG || !CONFIG.setup){ show('#scSetup'); return; }
+    const saved = JSON.parse(localStorage.getItem('chat.me')||'null');
+    if(saved && saved.name && CONFIG.users && CONFIG.users[keyOf(saved.name)]){
+      me = CONFIG.users[keyOf(saved.name)];
+      routeAfterLogin();
+    } else { show('#scLogin'); }
+  }
+
+  // ---------- setup ----------
+  $('#setupBtn').addEventListener('click', async ()=>{
+    const e=$('#setupErr'); e.style.display='none';
+    const n=[ $('#sN1').value.trim(), $('#sN2').value.trim(), $('#sN3').value.trim() ];
+    const p=[ $('#sP1').value, $('#sP2').value, $('#sP3').value ];
+    if(n.some(x=>!x)||p.some(x=>!x)){ e.textContent='❌ 세 사람의 대화명과 비밀번호를 모두 입력해 주세요.'; e.style.display='block'; return; }
+    if(new Set(n).size!==3){ e.textContent='❌ 대화명 세 개가 서로 달라야 해요.'; e.style.display='block'; return; }
+    try{
+      const users={}, h=await Promise.all(p.map(sha256));
+      users[keyOf(n[0])]={name:n[0], pw:h[0], rooms:["couple","family"]};
+      users[keyOf(n[1])]={name:n[1], pw:h[1], rooms:["couple","family"]};
+      users[keyOf(n[2])]={name:n[2], pw:h[2], rooms:["family"]};
+      const rooms={ couple:{title:"1:1 방", members:[n[0],n[1]], max:2}, family:{title:"가족 방", members:[n[0],n[1],n[2]], max:3} };
+      await db.ref('config').set({setup:true, users, rooms});
+      CONFIG={setup:true, users, rooms};
+      show('#scLogin');
+    }catch(err){ e.textContent='❌ 저장 실패: '+err.message; e.style.display='block'; }
+  });
+
+  // ---------- login ----------
+  $('#loginBtn').addEventListener('click', doLogin);
+  $('#liP').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+  async function doLogin(){
+    const e=$('#loginErr'); e.style.display='none';
+    const name=$('#liN').value.trim(), pw=$('#liP').value;
+    const u = CONFIG.users && CONFIG.users[keyOf(name)];
+    if(!u){ e.textContent='❌ 대화명 또는 비밀번호가 맞지 않아요.'; e.style.display='block'; return; }
+    const h=await sha256(pw);
+    if(h!==u.pw){ e.textContent='❌ 대화명 또는 비밀번호가 맞지 않아요.'; e.style.display='block'; return; }
+    me=u; localStorage.setItem('chat.me', JSON.stringify({name:u.name}));
+    $('#liP').value='';
+    routeAfterLogin();
+  }
+  $('#logoutBtn').addEventListener('click', ()=>{ localStorage.removeItem('chat.me'); localStorage.removeItem('chat.lastRoom'); location.reload(); });
+
+  function routeAfterLogin(){
+    const rooms = me.rooms || [];
+    const last = localStorage.getItem('chat.lastRoom');
+    if(rooms.length===1){ openRoom(rooms[0]); }
+    else if(last && rooms.indexOf(last)>=0){ openRoom(last); }
+    else showRooms();
+  }
+
+  // ---------- rooms ----------
+  function roomTitle(id){
+    const r=CONFIG.rooms[id]; if(!r) return id;
+    if(id==='couple'){ const other=(r.members||[]).filter(x=>x!==me.name)[0]; return (other||'')+' (1:1)'; }
+    return r.title;
+  }
+  function showRooms(){
+    $('#roomsTitle').textContent = me.name+'님의 방';
+    const list=$('#roomList'); list.innerHTML='';
+    (me.rooms||[]).forEach(id=>{
+      const r=CONFIG.rooms[id]||{};
+      const card=document.createElement('div'); card.className='card';
+      const couple=id==='couple';
+      card.innerHTML='<div class="ic" style="background:'+(couple?'var(--pink)':'var(--accent)')+'">'+(couple?'❤️':'👨‍👩‍👧')+'</div>'
+        +'<div style="flex:1;"><div style="font-weight:500;font-size:15px;">'+esc(roomTitle(id))+'</div>'
+        +'<div style="font-size:11.5px;color:var(--muted);">'+esc((r.members||[]).join(' · '))+'</div></div>';
+      card.addEventListener('click', ()=>openRoom(id));
+      list.appendChild(card);
+    });
+    show('#scRooms');
+  }
+
+  // ---------- chat ----------
+  function openRoom(id){
+    curRoom=id; localStorage.setItem('chat.lastRoom', id);
+    const r=CONFIG.rooms[id]||{};
+    $('#chatTitle').textContent=roomTitle(id);
+    $('#chatSub').textContent=(r.members||[]).join(' · ');
+    $('#list').innerHTML=''; unread=0; updateTitle();
+    if(msgRef) msgRef.off();
+    if(connRef) connRef.off();
+    connRef=db.ref('.info/connected'); connRef.on('value', s=>$('#dot').classList.toggle('on', s.val()===true));
+    msgRef=db.ref('messages/'+id);
+    msgRef.limitToLast(300).on('child_added', s=>addMessage(s.val()), err=>sys('⚠ '+(err&&err.message||err)));
+    if(('Notification' in window)&&Notification.permission==='default') $('#notifBar').style.display='block'; else $('#notifBar').style.display='none';
+    show('#scChat'); setTimeout(()=>$('#msg').focus(),100);
+  }
+  $('#backBtn').addEventListener('click', ()=>{ if(msgRef) msgRef.off(); if((me.rooms||[]).length===1){ } showRooms(); });
+
+  function addMessage(m){
+    if(!m) return;
+    const mine=m.sender===me.name;
+    const row=document.createElement('div'); row.className='row '+(mine?'me':'other');
+    let inner = mine?'' : '<div class="who">'+esc(m.sender||'?')+'</div>';
+    if(m.type==='image' && typeof m.img==='string' && /^data:image\//.test(m.img)){
+      inner += '<div class="bubble img"><img src="'+m.img+'" alt="사진" loading="lazy"></div>';
+    } else {
+      inner += '<div class="bubble">'+esc(m.text||'')+'</div>';
+    }
+    inner += '<div class="time">'+fmtTime(m.ts||Date.now())+'</div>';
+    row.innerHTML=inner;
+    const img=row.querySelector('img'); if(img) img.addEventListener('click', ()=>{ $('#lbImg').src=img.src; $('#lightbox').classList.add('on'); });
+    $('#list').appendChild(row); scrollDown();
+    if(!mine && !focused){ unread++; updateTitle(); notify(m); }
+  }
+  function sys(t){ const d=document.createElement('div'); d.className='sys'; d.textContent=t; $('#list').appendChild(d); scrollDown(); }
+  function scrollDown(){ const l=$('#list'); l.scrollTop=l.scrollHeight; }
+  function updateTitle(){ document.title=(unread>0?'('+unread+') ':'')+'💬 '+(curRoom?roomTitle(curRoom):'채팅'); }
+
+  function sendText(){
+    const el=$('#msg'), t=el.value.trim();
+    if(!t || !msgRef) return;
+    msgRef.push({type:'text', text:t, sender:me.name, ts:Date.now()}).catch(e=>sys('⚠ 전송 실패: '+e.message));
+    el.value=''; el.style.height='auto'; $('#emojiPanel').classList.remove('on');
+  }
+  $('#sendBtn').addEventListener('click', sendText);
+  $('#msg').addEventListener('input', function(){ this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,110)+'px'; });
+  $('#msg').addEventListener('keydown', e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendText(); } });
+
+  // emoji
+  const ep=$('#emojiPanel'); EMOJIS.forEach(em=>{ const b=document.createElement('div'); b.className='emj'; b.textContent=em; b.addEventListener('click', ()=>{ const m=$('#msg'); m.value+=em; m.focus(); }); ep.appendChild(b); });
+  $('#emojiBtn').addEventListener('click', ()=> ep.classList.toggle('on'));
+
+  // image
+  $('#imgBtn').addEventListener('click', ()=> $('#fileInput').click());
+  $('#fileInput').addEventListener('change', function(){
+    const f=this.files&&this.files[0]; this.value=''; if(!f) return;
+    if(!/^image\//.test(f.type)){ sys('⚠ 이미지 파일만 보낼 수 있어요.'); return; }
+    sys('이미지 보내는 중…');
+    compress(f, (data)=>{
+      const sysmsgs=document.querySelectorAll('.sys'); if(sysmsgs.length) sysmsgs[sysmsgs.length-1].remove();
+      if(!data){ sys('⚠ 이미지를 처리하지 못했어요.'); return; }
+      if(data.length>1200000){ sys('⚠ 이미지가 너무 커요. 더 작은 사진을 보내주세요.'); return; }
+      msgRef.push({type:'image', img:data, sender:me.name, ts:Date.now()}).catch(e=>sys('⚠ 전송 실패: '+e.message));
+    });
+  });
+  function compress(file, cb){
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=function(){ const max=1280; let w=img.width,h=img.height; if(w>max||h>max){ const r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r); }
+      const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h);
+      let q=0.7, d=c.toDataURL('image/jpeg',q); while(d.length>900000&&q>0.3){ q-=0.15; d=c.toDataURL('image/jpeg',q); }
+      URL.revokeObjectURL(url); cb(d); };
+    img.onerror=function(){ URL.revokeObjectURL(url); cb(null); };
+    img.src=url;
+  }
+
+  // lightbox
+  $('#lbClose').addEventListener('click', ()=>$('#lightbox').classList.remove('on'));
+  $('#lightbox').addEventListener('click', e=>{ if(e.target.id==='lightbox') $('#lightbox').classList.remove('on'); });
+
+  // notifications
+  $('#notifBtn').addEventListener('click', ()=>{ if(!('Notification' in window)){ alert('이 브라우저는 알림을 지원하지 않아요.'); return; } Notification.requestPermission().then(()=>$('#notifBar').style.display='none'); });
+  $('#notifBar').addEventListener('click', ()=>$('#notifBtn').click());
+  function notify(m){ if(('Notification' in window)&&Notification.permission==='granted'){ try{ new Notification(m.sender||'새 메시지',{body: m.type==='image'?'📷 사진':(m.text||'').slice(0,80)}); }catch(e){} } }
+
+  function focusOn(){ focused=true; unread=0; updateTitle(); }
+  document.addEventListener('visibilitychange', ()=>{ focused=!document.hidden; if(focused) focusOn(); });
+  window.addEventListener('focus', focusOn);
+  window.addEventListener('blur', ()=>focused=false);
+
+  boot();
+})();
+</script>
+</body>
+</html>
