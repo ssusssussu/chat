@@ -118,14 +118,21 @@
 <div class="screen" id="scRooms"><div class="pad">
   <h1 id="roomsTitle">내 방</h1>
   <div id="roomList"></div>
-  <button class="btn sec" id="adminBtn" style="display:none;">⚙️ 사용자 관리</button>
+  <button class="btn sec" id="adminBtn" style="display:none;">🔑 내 비밀번호 바꾸기</button>
   <button class="btn sec" id="logoutBtn">로그아웃</button>
 </div></div>
 
 <div class="screen" id="scAdmin"><div class="pad">
-  <h1><button class="hbtn" id="adminBack" aria-label="뒤로" style="font-size:24px;padding:0 6px 0 0;">‹</button> 사용자 관리</h1>
-  <p class="sub">새 비밀번호를 넣고 저장하면, 그 사람의 폰·PC는 자동으로 로그아웃되고 새 비밀번호로 다시 로그인해야 해요.</p>
-  <div id="adminList"></div>
+  <h1><button class="hbtn" id="adminBack" aria-label="뒤로" style="font-size:24px;padding:0 6px 0 0;">‹</button> 내 비밀번호 바꾸기</h1>
+  <p class="sub">바꾸고 나면 다른 기기에서는 새 비밀번호로 다시 로그인해야 해요.</p>
+  <label>지금 비밀번호</label>
+  <input id="cp0" type="password" autocomplete="current-password">
+  <label>새 비밀번호 (6자 이상)</label>
+  <input id="cp1" type="password" autocomplete="new-password">
+  <label>새 비밀번호 한 번 더</label>
+  <input id="cp2" type="password" autocomplete="new-password">
+  <button class="btn" id="cpBtn">비밀번호 바꾸기</button>
+  <div class="err" id="cpErr"></div>
 </div></div>
 
 <div class="screen" id="scChat">
@@ -158,6 +165,7 @@
 </div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
 (function(){
@@ -186,51 +194,36 @@
   firebase.initializeApp(FIREBASE_CONFIG);
   db = firebase.database();
 
-  async function boot(){
-    const snap = await db.ref('config').get().catch(()=>null);
-    CONFIG = snap && snap.exists() ? snap.val() : null;
-    if(!CONFIG || !CONFIG.setup){ show('#scSetup'); return; }
-    const saved = JSON.parse(localStorage.getItem('chat.me')||'null');
-    const su = saved && saved.name && CONFIG.users && CONFIG.users[keyOf(saved.name)];
-    if(su && (su.ver||0) === (saved.ver||0)){
-      me = su;
-      routeAfterLogin();
-    } else {
-      if(su){ localStorage.removeItem('chat.me'); loginNote('비밀번호가 바뀌었어요. 새 비밀번호로 다시 로그인해 주세요.'); }
-      show('#scLogin');
-    }
+  const EMAIL_DOMAIN = "@kkambbangtel.app";
+  const auth = firebase.auth();
+  function emailOf(name){ return keyOf(name) + EMAIL_DOMAIN; }
+  function nameOfEmail(email){
+    const hex = String(email||'').split('@')[0];
+    try{ const b = new Uint8Array(hex.match(/../g).map(x=>parseInt(x,16))); return new TextDecoder().decode(b); }catch(e){ return ''; }
   }
+  const IN_APP = !!(window.KKB && window.KKB.isApp);
+  function appCall(fn){ try{ if(window.KKB && typeof window.KKB[fn]==='function') window.KKB[fn].apply(window.KKB, Array.prototype.slice.call(arguments,1)); }catch(e){} }
   function loginNote(t){ const e=$('#loginErr'); e.textContent='ℹ️ '+t; e.style.display='block'; }
-  // 내 비밀번호가 바뀌면(관리자가 바꾸면) 이 기기는 바로 로그아웃
-  let verRef=null;
-  function watchMyVersion(){
-    if(verRef) verRef.off();
-    verRef=db.ref('config/users/'+keyOf(me.name)+'/ver');
-    verRef.on('value', s=>{
-      const v=s.val()||0, saved=JSON.parse(localStorage.getItem('chat.me')||'null');
-      if(!saved) return;
-      if(v !== (saved.ver||0)){ localStorage.removeItem('chat.me'); localStorage.removeItem('chat.lastRoom'); location.replace(location.pathname); }
-    });
-  }
 
-  // ---------- setup ----------
-  $('#setupBtn').addEventListener('click', async ()=>{
-    const e=$('#setupErr'); e.style.display='none';
-    const n=[ $('#sN1').value.trim(), $('#sN2').value.trim(), $('#sN3').value.trim() ];
-    const p=[ $('#sP1').value, $('#sP2').value, $('#sP3').value ];
-    if(n.some(x=>!x)||p.some(x=>!x)){ e.textContent='❌ 세 사람의 대화명과 비밀번호를 모두 입력해 주세요.'; e.style.display='block'; return; }
-    if(new Set(n).size!==3){ e.textContent='❌ 대화명 세 개가 서로 달라야 해요.'; e.style.display='block'; return; }
+  // 로그인 상태가 바뀔 때마다 (앱을 켤 때 포함) 여기로 와요
+  let booted=false;
+  auth.onAuthStateChanged(async user=>{
+    if(!user){ me=null; CONFIG=null; leaveQuietly(); appCall('clearSession'); show('#scLogin'); booted=true; return; }
+    const name = nameOfEmail(user.email);
     try{
-      const users={}, h=await Promise.all(p.map(sha256));
-      users[keyOf(n[0])]={name:n[0], pw:h[0], rooms:["couple","family"]};
-      users[keyOf(n[1])]={name:n[1], pw:h[1], rooms:["couple","family"]};
-      users[keyOf(n[2])]={name:n[2], pw:h[2], rooms:["family"]};
-      const rooms={ couple:{title:"1:1 방", members:[n[0],n[1]], max:2}, family:{title:"가족 방", members:[n[0],n[1],n[2]], max:3} };
-      await db.ref('config').set({setup:true, users, rooms});
-      CONFIG={setup:true, users, rooms};
-      show('#scLogin');
-    }catch(err){ e.textContent='❌ 저장 실패: '+err.message; e.style.display='block'; }
+      const snap = await db.ref('config').get();
+      CONFIG = snap.exists() ? snap.val() : null;
+    }catch(e){ CONFIG=null; }
+    const u = CONFIG && CONFIG.users && CONFIG.users[keyOf(name)];
+    if(!u){ await auth.signOut(); loginNote('이 계정은 깜빵텔 사용자로 등록돼 있지 않아요.'); return; }
+    me = u;
+    appCall('setSession', u.name, user.refreshToken||'', (u.rooms||[]).join(','));
+    if(!booted || $('#scLogin').classList.contains('on')) routeAfterLogin();
+    booted=true;
   });
+  function leaveQuietly(){
+    try{ if(msgQ){ msgQ.off(); msgQ=null; } if(readsRef){ readsRef.off(); readsRef=null; } msgRef=null; curRoom=null; }catch(e){}
+  }
 
   // ---------- login ----------
   $('#loginBtn').addEventListener('click', doLogin);
@@ -238,18 +231,23 @@
   async function doLogin(){
     const e=$('#loginErr'); e.style.display='none';
     const name=$('#liN').value.trim(), pw=$('#liP').value;
-    const u = CONFIG.users && CONFIG.users[keyOf(name)];
-    if(!u){ e.textContent='❌ 대화명 또는 비밀번호가 맞지 않아요.'; e.style.display='block'; return; }
-    const h=await sha256(pw);
-    if(h!==u.pw){ e.textContent='❌ 대화명 또는 비밀번호가 맞지 않아요.'; e.style.display='block'; return; }
-    me=u; localStorage.setItem('chat.me', JSON.stringify({name:u.name, ver:u.ver||0}));
-    $('#liP').value='';
-    routeAfterLogin();
+    if(!name || !pw){ e.textContent='❌ 대화명과 비밀번호를 넣어주세요.'; e.style.display='block'; return; }
+    $('#loginBtn').disabled=true;
+    try{
+      await auth.signInWithEmailAndPassword(emailOf(name), pw);
+      $('#liP').value='';
+    }catch(err){
+      const c = err && err.code || '';
+      e.textContent = c==='auth/too-many-requests' ? '❌ 너무 여러 번 틀렸어요. 잠시 후 다시 해보세요.'
+                    : c==='auth/network-request-failed' ? '❌ 인터넷 연결을 확인해 주세요.'
+                    : '❌ 대화명 또는 비밀번호가 맞지 않아요.';
+      e.style.display='block';
+    }
+    $('#loginBtn').disabled=false;
   }
-  $('#logoutBtn').addEventListener('click', ()=>{ localStorage.removeItem('chat.me'); localStorage.removeItem('chat.lastRoom'); location.reload(); });
+  $('#logoutBtn').addEventListener('click', async ()=>{ localStorage.removeItem('chat.lastRoom'); await auth.signOut(); });
 
   function routeAfterLogin(){
-    watchMyVersion();
     const rooms = me.rooms || [];
     const last = localStorage.getItem('chat.lastRoom');
     if(rooms.length===1){ openRoom(rooms[0]); }
@@ -276,55 +274,47 @@
       card.addEventListener('click', ()=>openRoom(id));
       list.appendChild(card);
     });
-    $('#adminBtn').style.display = isAdmin() ? 'block' : 'none';
+    $('#adminBtn').style.display = 'block';
     show('#scRooms');
   }
 
-  // ---------- 사용자 관리 (관리자 = 처음 설정의 '어른 1') ----------
-  function isAdmin(){ const c=CONFIG.rooms&&CONFIG.rooms.couple; return !!(c && c.members && c.members[0]===me.name); }
+  // ---------- 내 비밀번호 바꾸기 ----------
   function showAdmin(){
-    if(!isAdmin()) return;
-    const list=$('#adminList'); list.innerHTML='';
-    const order=(CONFIG.rooms.family.members||[]);
-    order.forEach(name=>{
-      const k=keyOf(name), u=CONFIG.users[k]; if(!u) return;
-      const box=document.createElement('div'); box.className='setup-row';
-      box.innerHTML='<div style="font-weight:500;font-size:15px;margin-bottom:4px;">'+esc(name)+(name===me.name?' (나)':'')+'</div>'
-        +'<div class="role">'+((u.rooms||[]).map(r=>r==='couple'?'1:1 방':'가족 방').join(' + '))+'</div>'
-        +'<input type="password" class="np1" placeholder="새 비밀번호" autocomplete="new-password">'
-        +'<input type="password" class="np2" placeholder="새 비밀번호 한 번 더" autocomplete="new-password">'
-        +'<button class="btn" style="margin-top:10px;padding:11px;font-size:15px;">비밀번호 바꾸기</button>'
-        +'<div class="err"></div>';
-      const err=box.querySelector('.err'), btn=box.querySelector('button');
-      btn.addEventListener('click', async ()=>{
-        err.style.display='none'; err.style.color='';
-        const a=box.querySelector('.np1').value, b=box.querySelector('.np2').value;
-        if(!a){ err.textContent='❌ 새 비밀번호를 넣어주세요.'; err.style.display='block'; return; }
-        if(a!==b){ err.textContent='❌ 두 칸의 비밀번호가 달라요.'; err.style.display='block'; return; }
-        btn.disabled=true;
-        try{
-          const h=await sha256(a), nv=(u.ver||0)+1;
-          if(name===me.name){ localStorage.setItem('chat.me', JSON.stringify({name, ver:nv})); }
-          await db.ref('config/users/'+k).update({pw:h, ver:nv});
-          u.pw=h; u.ver=nv;
-          box.querySelector('.np1').value=''; box.querySelector('.np2').value='';
-          err.style.color='var(--ok)'; err.textContent='✅ 바꿨어요. '+(name===me.name?'다른 기기에선 다시 로그인해야 해요.':esc(name)+'의 기기는 자동으로 로그아웃돼요.'); err.style.display='block';
-        }catch(e){
-          if(name===me.name){ localStorage.setItem('chat.me', JSON.stringify({name, ver:u.ver||0})); }
-          err.textContent='❌ 저장 실패: '+e.message+' (데이터베이스 규칙을 새 버전으로 바꿨는지 확인해 주세요)'; err.style.display='block';
-        }
-        btn.disabled=false;
-      });
-      list.appendChild(box);
-    });
+    ['#cp0','#cp1','#cp2'].forEach(s=>$(s).value='');
+    const e=$('#cpErr'); e.style.display='none';
     show('#scAdmin');
     try{ history.pushState({v:'admin'}, '', '#admin'); }catch(e){}
   }
+  $('#cpBtn').addEventListener('click', async ()=>{
+    const e=$('#cpErr'); e.style.display='none'; e.style.color='';
+    const cur=$('#cp0').value, a=$('#cp1').value, b=$('#cp2').value;
+    const fail=t=>{ e.textContent='❌ '+t; e.style.display='block'; };
+    if(!cur) return fail('지금 비밀번호를 넣어주세요.');
+    if(a.length<6) return fail('새 비밀번호는 6자 이상이어야 해요.');
+    if(a!==b) return fail('새 비밀번호 두 칸이 서로 달라요.');
+    const btn=$('#cpBtn'); btn.disabled=true;
+    try{
+      const user=auth.currentUser;
+      const cred=firebase.auth.EmailAuthProvider.credential(user.email, cur);
+      await user.reauthenticateWithCredential(cred);
+      await user.updatePassword(a);
+      ['#cp0','#cp1','#cp2'].forEach(s=>$(s).value='');
+      e.style.color='var(--ok)'; e.textContent='✅ 바꿨어요. 다른 기기에서는 새 비밀번호로 다시 로그인하게 돼요.'; e.style.display='block';
+    }catch(err){
+      const c=err&&err.code||'';
+      fail(c==='auth/wrong-password'||c==='auth/invalid-credential' ? '지금 비밀번호가 맞지 않아요.'
+         : c==='auth/weak-password' ? '새 비밀번호가 너무 쉬워요. 6자 이상으로 해주세요.'
+         : c==='auth/too-many-requests' ? '너무 여러 번 시도했어요. 잠시 후 다시 해보세요.'
+         : '바꾸지 못했어요: '+(err&&err.message||err));
+    }
+    btn.disabled=false;
+  });
   $('#adminBtn').addEventListener('click', showAdmin);
   $('#adminBack').addEventListener('click', ()=>{ if(history.state&&history.state.v==='admin') history.back(); else showRooms(); });
 
   // ---------- chat ----------
   function openRoom(id){
+    appCall('setActiveRoom', id);
     curRoom=id; localStorage.setItem('chat.lastRoom', id);
     const r=CONFIG.rooms[id]||{};
     $('#chatTitle').textContent=roomTitle(id);
@@ -344,11 +334,13 @@
     q.on('child_added', s=>{ addMessage(s.key, s.val()); scheduleRead(); }, err=>sys('⚠ '+(err&&err.message||err)));
     q.on('child_changed', s=>{ const o=MSGS[s.key], v=s.val(); if(o&&v&&v.ts){ o.ts=v.ts; o.timeEl.textContent=fmtTime(v.ts); refreshCounts(); } });
     q.on('child_removed', s=>{ const o=MSGS[s.key]; if(o){ o.row.remove(); delete MSGS[s.key]; } });
-    if(('Notification' in window)&&Notification.permission==='default') $('#notifBar').style.display='block'; else $('#notifBar').style.display='none';
+    if(!IN_APP && ('Notification' in window)&&Notification.permission==='default') $('#notifBar').style.display='block'; else $('#notifBar').style.display='none';
+    $('#notifBtn').style.display = IN_APP ? 'none' : '';
     show('#scChat'); setTimeout(()=>$('#msg').focus(),100);
     try{ if(!(history.state&&history.state.v==='chat')) history.pushState({v:'chat'}, '', '#chat'); }catch(e){}
   }
   function leaveChat(){
+    appCall('setActiveRoom', '');
     if(msgQ){ msgQ.off(); msgQ=null; } msgRef=null;
     if(readsRef){ readsRef.off(); readsRef=null; }
     closeSheet();
@@ -474,8 +466,6 @@
   document.addEventListener('visibilitychange', ()=>{ focused=!document.hidden; if(focused) focusOn(); });
   window.addEventListener('focus', focusOn);
   window.addEventListener('blur', ()=>focused=false);
-
-  boot();
 })();
 </script>
 </body>
