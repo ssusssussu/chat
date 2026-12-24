@@ -240,7 +240,7 @@
 </div></div>
 
 <div class="screen" id="scRooms">
-  <div class="tg-head"><span class="tg-brand">깜빵텔</span><span class="ver">v2.5</span><span class="grow"></span><button class="hbtn" id="menuBtn" aria-label="메뉴" style="font-size:22px;">⋮</button></div>
+  <div class="tg-head"><span class="tg-brand">깜빵텔</span><span class="ver">v2.5.1</span><span class="grow"></span><button class="hbtn" id="menuBtn" aria-label="메뉴" style="font-size:22px;">⋮</button></div>
   <div class="srch"><span>🔍</span><input id="gs" placeholder="모든 대화에서 검색" autocomplete="off" enterkeyhint="search"><button class="hbtn" id="gsX" aria-label="지우기" style="visibility:hidden">×</button></div>
   <div class="tg-list" id="roomList"></div><div class="tg-list" id="srchList"></div>
   <div class="menu" id="menu">
@@ -425,6 +425,7 @@
     const rooms = me.rooms || [];
     const last = localStorage.getItem('chat.lastRoom');
     if(PIP==='list'){ showRooms(); return; }
+    if(IN_APP){ appCall('setActiveRoom', ''); showRooms(); return; }   // 앱은 켤 때마다 대화목록부터
     if(rooms.length===1 && !last){ openRoom(rooms[0]); }
     else if(last && allRooms().indexOf(last)>=0){ openRoom(last); }
     else showRooms();
