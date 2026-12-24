@@ -188,6 +188,20 @@
   .tyg{color:var(--ok);}
   .galmore{padding:18px; text-align:center; color:var(--muted); font-size:calc(13px*var(--fs));}
   .sheet-btn.go{background:var(--accent); color:#fff; font-weight:600;} .dlist{margin-top:6px;} #evBar em{font-style:normal; color:var(--muted);}
+  /* v2.5 */
+  .ver{font-size:calc(12px*var(--fs)); color:var(--muted); margin:6px 0 0 7px; font-weight:500;}
+  /* PC: 상대방은 파랑, 나는 회색 */
+  .pc .other .bubble:not(.img){background:#2f6df6; color:#fff;} .pc .me .bubble:not(.img){background:#2a333d; color:#c3ccd6;}
+  .pc.light .me .bubble:not(.img){background:#e6e9ed; color:#59636f;}
+  body.pc .other .bubble a{color:#fff;} .pc .me .bubble a{color:#7db8ff;} .pc.light .me .bubble a{color:#1c62d6;}
+  .pc .other .quote{border-left-color:#fff; background:rgba(255,255,255,.18);} .pc .me .quote{border-left-color:#5aa9ff; background:rgba(127,150,180,.18);}
+  .pc .other .popt{border-color:rgba(255,255,255,.45); background:rgba(255,255,255,.12);} .pc .other .popt i{background:rgba(255,255,255,.25);} .pc .other .popt.mine{border-color:#fff;}
+  .pc .me .popt i{background:rgba(90,169,255,.35);} .pc .me .popt.mine{border-color:#5aa9ff;}
+  .newline{align-self:stretch; display:flex; align-items:center; gap:10px; color:#ff8a80; font-size:calc(12px*var(--fs)); font-weight:600; margin:6px 0;} .newline::before,.newline::after{content:''; flex:1; height:1px; background:currentColor; opacity:.55;} .light .newline{color:#d2382d;}
+  .row.notice{align-self:center; align-items:center; max-width:90%;} .ntc{background:var(--panel2); color:var(--muted); font-size:calc(12.5px*var(--fs)); padding:5px 12px; border-radius:12px; text-align:center; word-break:break-word;} .notice .reacts,.notice .meta{display:none;}
+  #snipBtn,.pconly{display:none;} .pc.win #snipBtn{display:flex;} .menu .pconly{display:none;} .pc:not(.pip) .menu .pconly{display:block;}
+  .shot{display:block; max-width:100%; max-height:42vh; margin:4px auto 0; border-radius:10px; border:0.5px solid var(--line);}
+  #pipCover{display:none; position:fixed; inset:0; z-index:110; background:var(--bg); flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; padding:24px;} #pipCover.on{display:flex;} #pipCover b{font-size:calc(17px*var(--fs));} #pipCover span{color:var(--muted); font-size:calc(13.5px*var(--fs)); line-height:1.6;} #pipCover .btn{width:auto; padding:12px 22px;}
 </style>
 </head>
 <body>
@@ -226,12 +240,13 @@
 </div></div>
 
 <div class="screen" id="scRooms">
-  <div class="tg-head"><span class="tg-brand">깜빵텔</span><span class="grow"></span><button class="hbtn" id="menuBtn" aria-label="메뉴" style="font-size:22px;">⋮</button></div>
+  <div class="tg-head"><span class="tg-brand">깜빵텔</span><span class="ver">v2.5</span><span class="grow"></span><button class="hbtn" id="menuBtn" aria-label="메뉴" style="font-size:22px;">⋮</button></div>
   <div class="srch"><span>🔍</span><input id="gs" placeholder="모든 대화에서 검색" autocomplete="off" enterkeyhint="search"><button class="hbtn" id="gsX" aria-label="지우기" style="visibility:hidden">×</button></div>
   <div class="tg-list" id="roomList"></div><div class="tg-list" id="srchList"></div>
   <div class="menu" id="menu">
     <button data-act="storage" id="storageItem" style="display:none;">☁️ 저장공간 관리<div class="stline" id="stMenuTxt">계산 중…</div><div class="stbar"><i id="stMenuBar"></i></div></button>
     <button data-act="events" id="evItem">📅 가족 일정</button>
+    <button data-act="pip" class="pconly">📌 항상 위에 띄우기</button>
     <button data-act="myphoto">🖼️ 내 프로필 사진 바꾸기</button>
     <button data-act="famphoto">👨‍👩‍👧 가족 방 사진 바꾸기</button>
     <button data-act="theme" id="themeItem">☀️ 밝은 화면으로</button>
@@ -269,7 +284,7 @@
     <span class="grow"></span>
     <button id="notifBtn" style="display:none"></button><button class="hbtn" id="cmenuBtn" aria-label="메뉴" style="font-size:22px;">⋮</button>
   </header>
-  <div class="menu" id="cmenu"><button data-act="find">🔍 대화 검색</button><button data-act="gal">🖼️ 사진·파일 모아보기</button><button data-act="ev" id="cmFam">📅 가족 일정</button><button data-act="bell" id="cmBell">🔔 알림 켜기</button></div>
+  <div class="menu" id="cmenu"><button data-act="find">🔍 대화 검색</button><button data-act="gal">🖼️ 사진·파일 모아보기</button><button data-act="ev" id="cmFam">📅 가족 일정</button><button data-act="name" id="cmName">✏️ 방 이름 바꾸기</button><button data-act="pip" class="pconly">📌 항상 위에 띄우기</button><button data-act="bell" id="cmBell">🔔 알림 켜기</button></div>
   <div id="findBar"><input id="findIn" placeholder="이 방에서 찾기" autocomplete="off" enterkeyhint="search"><span id="findCnt"></span><button class="hbtn" id="findUp" aria-label="이전 것">▲</button><button class="hbtn" id="findDn" aria-label="다음 것">▼</button><button class="hbtn" id="findX" aria-label="닫기">×</button></div>
   <div id="evBar"></div>
   <div class="notifbar" id="notifBar" style="display:none;">🔔 눌러서 새 메시지 알림 켜기</div>
@@ -281,6 +296,7 @@
   <footer>
     <button class="cbtn" id="emojiBtn" aria-label="이모티콘">😊</button>
     <textarea id="msg" rows="1" placeholder="메시지 입력…"></textarea>
+    <button class="cbtn" id="snipBtn" aria-label="화면 부분 캡처" title="화면 부분 캡처">✂️</button>
     <button class="cbtn" id="clipBtn" aria-label="첨부">📎</button>
     <button id="sendBtn" aria-label="보내기">➤</button>
     <input type="file" id="fileInput" accept="image/*" multiple style="display:none;">
@@ -299,6 +315,7 @@
   <div class="stfoot"><button class="btn" id="evAdd" style="background:var(--accent);margin-top:0;">＋ 일정 넣기</button></div>
 </div>
 <div id="dropHint"><div>📥 여기에 놓으세요<small>파일·사진은 확인한 뒤 보내고, 링크는 입력칸에 들어가요</small></div></div>
+<div id="pipCover"><b>📌 작은 창에서 쓰는 중이에요</b><span>이 창은 닫지 말고 내려 두세요.<br>닫으면 작은 창도 같이 닫혀요.</span><button class="btn" id="pipBack">여기로 되돌리기</button></div>
 <div id="toast"></div>
 <div class="screen" id="scStorage">
   <header><button class="hbtn" id="stBack" aria-label="뒤로">‹</button><div class="htitle">☁️ 저장공간 관리</div></header>
@@ -350,6 +367,12 @@
     try{ const b = new Uint8Array(hex.match(/../g).map(x=>parseInt(x,16))); return new TextDecoder().decode(b); }catch(e){ return ''; }
   }
   const IN_APP = !!(window.KKB && window.KKB.isApp);
+  const PC = !IN_APP && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) && !(navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const PIP = window!==window.top && (/[?&]pip=(\w+)/.exec(location.search)||[])[1];   // 작은 창 안에서 열렸는지
+  // 작은 창에는 브라우저의 뒤로가기 기록이 없어서 화면만 닫음
+  const history = PIP ? {state:null, pushState(){}, replaceState(){}, back(){ if(!closeOverlays() && subOpen()) closeSub(); }} : window.history;
+  document.body.classList.toggle('pc', PC); document.body.classList.toggle('win', /Windows/.test(navigator.userAgent)); document.body.classList.toggle('pip', !!PIP);
+  let NAMES={}, newFrom=null, newKey=null, newArm=false;
   function appCall(fn){ try{ if(window.KKB && typeof window.KKB[fn]==='function') window.KKB[fn].apply(window.KKB, Array.prototype.slice.call(arguments,1)); }catch(e){} }
   function loginNote(t){ const e=$('#loginErr'); e.textContent='ℹ️ '+t; e.style.display='block'; }
 
@@ -401,6 +424,7 @@
   function routeAfterLogin(){
     const rooms = me.rooms || [];
     const last = localStorage.getItem('chat.lastRoom');
+    if(PIP==='list'){ showRooms(); return; }
     if(rooms.length===1 && !last){ openRoom(rooms[0]); }
     else if(last && allRooms().indexOf(last)>=0){ openRoom(last); }
     else showRooms();
@@ -409,8 +433,8 @@
   // ---------- rooms ----------
   function roomTitle(id){
     const r=CONFIG.rooms[id]; if(!r) return id;
-    if(id==='couple'){ const other=(r.members||[]).filter(x=>x!==me.name)[0]; return (other||'')+' (1:1)'; }
-    return r.title;
+    if(id==='couple'){ const other=(r.members||[]).filter(x=>x!==me.name)[0]; return (NAMES.couple||other||'')+' (1:1)'; }
+    return NAMES[id]||r.title;
   }
   function showRooms(){
     closeMenu();
@@ -440,7 +464,8 @@
     return ok ? '<div class="av'+(small?' sm':'')+'" style="background-image:url(\''+img+'\')"></div>'
               : '<div class="av'+(small?' sm':'')+'" style="background:'+bg+'">'+icon+'</div>';
   }
-  function listTitle(room){ return room==='couple' ? (otherOf(room)[0]||'1:1') : ((CONFIG.rooms[room]||{}).title||'가족 방'); }
+  function listTitle(room){ return (!isSaved(room) && NAMES[room]) || baseTitle(room); }
+  function baseTitle(room){ return room==='couple' ? (otherOf(room)[0]||'1:1') : ((CONFIG.rooms[room]||{}).title||'가족 방'); }
   function renderRooms(){
     if(!me || !CONFIG) return;
     const list=$('#roomList'), rooms=allRooms();
@@ -451,7 +476,7 @@
       if(L){
         const body = L.type==='image' ? '📷 사진' : L.type==='file' ? '📎 '+esc(L.text||'파일') : esc(L.text||'');
         const mine = L.sender===me.name;
-        const who = isSaved(room) ? '' : mine ? '<b>나:</b> ' : (room==='couple' ? '' : '<b>'+esc(L.sender||'')+':</b> ');
+        const who = isSaved(room) || L.type==='notice' ? '' : mine ? '<b>나:</b> ' : (room==='couple' ? '' : '<b>'+esc(L.sender||'')+':</b> ');
         prev = who + body;
         if(mine && !isSaved(room)){
           const others=otherOf(room), reads=RR[room]||{};
@@ -470,7 +495,7 @@
   function stopListWatch(){
     LW.forEach(f=>{ try{ f(); }catch(e){} }); LW=[];
     Object.keys(UQ).forEach(r=>{ try{ UQ[r].q.off('value', UQ[r].cb); }catch(e){} }); UQ={};
-    LAST={}; RR={}; UNREAD={}; PRES={}; USAGE={}; STO={}; PROFILES={}; ROOMPHOTO=null;
+    LAST={}; NAMES={}; RR={}; UNREAD={}; PRES={}; USAGE={}; STO={}; PROFILES={}; ROOMPHOTO=null;
   }
   function watchUnread(room){
     const from=((RR[room]||{})[keyOf(me.name)]||0)+1;
@@ -504,6 +529,7 @@
     on(db.ref('presence'), s=>{ PRES=s.val()||{}; renderRooms(); headerSub(); });
     on(db.ref('usage'), s=>{ USAGE=s.val()||{}; });
     watchTyping(on); const fam=(me.rooms||[]).indexOf('family')>=0; $('#evItem').style.display=fam?'':'none'; if(fam) on(db.ref('events/family'), s=>{ EV=s.val()||{}; renderEv(); });
+    watchNames(on);
     if(me.name===ADMIN) watchStorage(on);
     on(db.ref('profiles'), s=>{ PROFILES=s.val()||{}; renderRooms(); if(curRoom) $('#chatAv').outerHTML=avatarHTML(curRoom,true).replace('class="av sm','id="chatAv" class="av sm'); });
     if((me.rooms||[]).indexOf('family')>=0) on(db.ref('roomphoto/family'), s=>{ ROOMPHOTO=s.val(); renderRooms(); if(curRoom) $('#chatAv').outerHTML=avatarHTML(curRoom,true).replace('class="av sm','id="chatAv" class="av sm'); });
@@ -521,6 +547,7 @@
     if(act==='myphoto'){ photoTarget='profiles/'+keyOf(me.name); $('#photoInput').click(); }
     else if(act==='famphoto'){ photoTarget='roomphoto/family'; $('#photoInput').click(); }
     else if(act==='events'){ openEv(); }
+    else if(act==='pip'){ openPip(); }
     else if(act==='theme'){ setTheme(!document.body.classList.contains('light')); }
     else if(act==='font'){ openFont(); }
     else if(act==='storage'){ showStorage(); }
@@ -603,7 +630,8 @@
     closeFind(); resetList(); READS={}; watchExtras(id); loadDraft(); renderEv();
     if(readsRef) readsRef.off('value', readsCb);
     readsRef=isSaved(id)?null:db.ref('reads/'+id);
-    readsCb=s=>{ READS=s.val()||{}; refreshCounts(); };   // 대화목록도 같은 곳을 보고 있으니 내 것만 끄기
+    dropLine(); newArm=!focused; let first=true;
+    readsCb=s=>{ READS=s.val()||{}; if(first){ first=false; newFrom=READS[keyOf(me.name)]||0; daysSoon(); } refreshCounts(); };   // 대화목록도 같은 곳을 보고 있으니 내 것만 끄기
     if(readsRef) readsRef.on('value', readsCb);
     msgRef=db.ref('messages/'+id);
     if(!IN_APP && ('Notification' in window)&&Notification.permission==='default') $('#notifBar').style.display='block'; else $('#notifBar').style.display='none';
@@ -612,7 +640,7 @@
   }
   function leaveChat(){
     appCall('setActiveRoom', '');
-    stopTyping(); closeFind(); closeCM(); resetList(); msgRef=null;
+    stopTyping(); closeFind(); closeCM(); dropLine(); resetList(); msgRef=null;
     if(readsRef){ readsRef.off('value', readsCb); readsRef=null; }
     watchExtras(null); clearCtx(); closeOverlays();
     curRoom=null; $('#emojiPanel').classList.remove('on'); $('#lightbox').classList.remove('on');
@@ -733,12 +761,14 @@
     renderRow(key);
     const last=lastKey();
     if(!last || last<key) l.appendChild(row); else l.insertBefore(row, Array.prototype.find.call(l.querySelectorAll('.row'), r=>r.dataset.k>key));
-    if(fresh && mine && live) atBottom=true;
+    if(fresh && mine){ if(live) atBottom=true; dropLine(); }
+    if(fresh && !mine && !focused && newArm){ newArm=false; newFrom=null; newKey=key; }
     settle(); daysSoon(); updateCount(MSGS[key]);
     if(fresh && !mine && !focused){ unread++; updateTitle(); notify(m); }
   }
   function renderRow(key){
     const o=MSGS[key], m=o.m, mine=m.sender===me.name, row=o.row;
+    if(m.type==='notice'){ row.className='row notice'; row.innerHTML='<div class="ntc">'+esc(m.text||'')+'</div><div class="reacts"></div><div class="meta"><span class="unr"></span><span class="time"></span></div>'; o.unrEl=row.querySelector('.unr'); return; }
     let c='', cls='bubble', more=false;
     if(m.fw) c+='<div class="fwd">↪ '+esc(m.fw)+'에게서 전달됨</div>';
     if(m.reply) c+='<div class="quote" data-go="'+esc(m.reply.k||'')+'"><b>'+esc(m.reply.s||'')+'</b><span>'+esc(m.reply.t||'')+'</span></div>';
@@ -785,10 +815,10 @@
   let dayT=null;
   function daysSoon(){ clearTimeout(dayT); dayT=setTimeout(renderDays, 0); }
   function renderDays(){
-    const l=$('#list'); l.querySelectorAll('.day').forEach(d=>d.remove());
+    const l=$('#list'); l.querySelectorAll('.day,.newline').forEach(d=>d.remove());
     let prev='';
     l.querySelectorAll('.row').forEach(r=>{ const o=MSGS[r.dataset.k]; if(!o) return; const d=fmtDay(o.ts); if(d!==prev){ const el=document.createElement('div'); el.className='day'; el.textContent=d; l.insertBefore(el, r); prev=d; } });
-    settle(); downBtn();
+    drawLine(); settle(); downBtn();
   }
 
   // ---------- 안 읽은 사람 수 ----------
@@ -890,11 +920,12 @@
   }
   function sys(t){ const d=document.createElement('div'); d.className='sys'; d.textContent=t; $('#list').appendChild(d); scrollDown(); return d; }
   function scrollDown(){ const l=$('#list'); atBottom=true; l.scrollTop=l.scrollHeight; }
-  function updateTitle(){ document.title=(unread>0?'('+unread+') ':'')+'💬 '+(curRoom?roomTitle(curRoom):'깜빵텔'); }
+  function updateTitle(){ if(PIP) try{ window.parent.kkbAt(curRoom); }catch(e){}   // 원래 창으로 돌아갈 때 같은 방을 열도록
+    document.title=(unread>0?'('+unread+') ':'')+'💬 '+(curRoom?roomTitle(curRoom):'깜빵텔'); }
 
   // 메시지 + 목록용 요약(lastmsg) + 안 읽은 수 계산용(msgmeta)을 한 번에 저장
-  function sendMsg(payload, room, key){
-    room=room||curRoom; key=key||db.ref('messages/'+room).push().key; const u={}; if(room===curRoom && !live) goLive();
+  function sendMsg(payload, room, key, more){
+    room=room||curRoom; key=key||db.ref('messages/'+room).push().key; const u=Object.assign({}, more); if(room===curRoom && !live) goLive();
     u['messages/'+room+'/'+key]=Object.assign({}, payload, {sender:me.name, ts:TS});
     if(!isSaved(room)) u['msgmeta/'+room+'/'+key]={s:me.name, t:TS};
     u['lastmsg/'+room]=Object.assign(lastOf(payload,key), {sender:me.name, ts:TS});
@@ -1098,9 +1129,9 @@
   function notify(m){ if(('Notification' in window)&&Notification.permission==='granted'){ try{ new Notification(m.sender||'새 메시지',{body: labelOf(m).slice(0,80)}); }catch(e){} } }
 
   function focusOn(){ focused=true; unread=0; updateTitle(); scheduleRead(); }
-  document.addEventListener('visibilitychange', ()=>{ focused=!document.hidden; if(focused) focusOn(); });
+  document.addEventListener('visibilitychange', ()=>{ focused=!document.hidden; if(focused) focusOn(); else newArm=true; });
   window.addEventListener('focus', focusOn);
-  window.addEventListener('blur', ()=>focused=false);
+  window.addEventListener('blur', ()=>{ focused=false; newArm=true; });
 
   // ---------- 방 도우미 ----------
   function isSaved(r){ return String(r).indexOf('saved_')===0; }
@@ -1321,10 +1352,10 @@
   $('#findUp').addEventListener('click', ()=>step(1)); $('#findDn').addEventListener('click', ()=>step(-1)); $('#findX').addEventListener('click', closeFind);
 
   // 방 안의 ⋮
-  $('#cmenuBtn').addEventListener('click', e=>{ e.stopPropagation(); $('#cmFam').style.display=curRoom==='family'?'':'none'; $('#cmBell').style.display=!IN_APP && ('Notification' in window) && Notification.permission==='default'?'':'none'; $('#cmenu').classList.toggle('on'); });
+  $('#cmenuBtn').addEventListener('click', e=>{ e.stopPropagation(); $('#cmFam').style.display=curRoom==='family'?'':'none'; $('#cmName').style.display=isSaved(curRoom)?'none':''; $('#cmBell').style.display=!IN_APP && ('Notification' in window) && Notification.permission==='default'?'':'none'; $('#cmenu').classList.toggle('on'); });
   function closeCM(){ $('#cmenu').classList.remove('on'); }
   document.addEventListener('click', e=>{ if(!$('#cmenu').contains(e.target)) closeCM(); });
-  $('#cmenu').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; closeCM(); ({find:openFind, gal:openGal, ev:openEv, bell:()=>$('#notifBtn').click()})[b.dataset.act](); });
+  $('#cmenu').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; closeCM(); ({name:renameRoom, pip:openPip, find:openFind, gal:openGal, ev:openEv, bell:()=>$('#notifBtn').click()})[b.dataset.act](); });
 
   // ---------- 사진·파일 모아보기 ----------
   let gal=null;
@@ -1436,6 +1467,73 @@
     }, 'go']]);
     const l=document.createElement('div'); l.className='dlist'; ok.forEach(f=>{ const r=document.createElement('div'); r.innerHTML=(/^image\//.test(f.type)?'🖼️':'📄')+'<span></span><em>'+fmtSize(f.size)+'</em>'; r.children[0].textContent=f.name; l.appendChild(r); }); $('#sheetBox').insertBefore(l, $('#sheetBox').children[1]);
   }
+
+  // ================= v2.5 =================
+  // ---------- 방 이름 (1:1은 나만 보는 별명, 가족 방은 모두) ----------
+  function watchNames(on){
+    const again=()=>{ renderRooms(); if(curRoom){ $('#chatTitle').textContent=listTitle(curRoom); updateTitle(); } };
+    if((me.rooms||[]).indexOf('couple')>=0) on(db.ref('nick/'+keyOf(me.name)+'/couple'), s=>{ NAMES.couple=s.val(); again(); });
+    if((me.rooms||[]).indexOf('family')>=0) on(db.ref('roomname/family'), s=>{ NAMES.family=s.val(); again(); });
+  }
+  const jong=t=>{ const c=t.charCodeAt(t.length-1)-0xAC00; return c>=0 && c<11172 ? c%28 : 0; };   // 받침 번호 (없으면 0)
+  function renameRoom(){
+    const room=curRoom, fam=room==='family', base=baseTitle(room);
+    formSheet('방 이름 바꾸기\n'+(fam?'세 사람 모두에게 바뀌어요.':'나에게만 이 이름으로 보여요.')+' 비우면 원래 이름으로 돌아가요.', '<input type="text" id="rnI" maxlength="20" autocomplete="off">', '저장', ()=>{
+      const v=$('#rnI').value.trim(), neu=v===base?'':v; if(neu===(NAMES[room]||'')) return;
+      const bad=e=>toast('이름을 바꾸지 못했어요: '+e.message);
+      if(!fam){ db.ref('nick/'+keyOf(me.name)+'/'+room).set(neu||null).then(()=>toast(neu?'나에게만 바뀌었어요.':'원래 이름으로 돌아왔어요.')).catch(bad); return; }
+      const j=jong(neu), who=me.name+(jong(me.name)?'이':'가');
+      sendMsg({type:'notice', text:who+(neu?' 방 이름을 ‘'+neu+'’'+(j&&j!==8?'으로':'로')+' 바꿨어요':' 방 이름을 원래대로 돌려놓았어요')}, room, null, {'roomname/family':neu||null}).catch(bad);
+    });
+    const i=$('#rnI'); i.placeholder=base; i.value=NAMES[room]||''; i.focus(); i.select();
+    i.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); $('#sheetBox .go').click(); } });
+  }
+
+  // ---------- "여기부터 새 메시지" ----------
+  // newFrom: 방을 열 때 내가 읽은 곳. newKey: 선을 그을 메시지. 창을 안 보는 동안 온 첫 글 위로 옮겨 감
+  function dropLine(){ newFrom=null; newKey=null; const x=$('.newline'); if(x) x.remove(); }
+  function drawLine(){
+    if(!newKey && newFrom){
+      const rows=Array.from($('#list').querySelectorAll('.row')), i=rows.findIndex(r=>{ const o=MSGS[r.dataset.k]; return o && o.sender!==me.name && o.ts>newFrom; });
+      if(i>0 || (i===0 && !topMore && !busy)) newKey=rows[i].dataset.k;   // 맨 위 줄이면 그 앞에 더 있을 수 있어 기다림
+    }
+    const o=newKey && MSGS[newKey]; if(!o) return;
+    const d=document.createElement('div'); d.className='newline'; d.textContent='여기부터 새 메시지'; $('#list').insertBefore(d, o.row);
+  }
+
+  // ---------- PC: 캡처 붙여넣기 ----------
+  document.addEventListener('paste', e=>{
+    if(!PC || !dropOK() || !e.clipboardData) return;
+    const d=e.clipboardData, fs=Array.from(d.files||[]); if(!fs.length || d.getData('text/plain')) return;   // 엑셀·워드처럼 글이 같이 오면 글로 붙여넣기
+    e.preventDefault(); const t=new Date(), z=n=>String(n).padStart(2,'0');
+    dropFiles(fs.map(f=>f.name==='image.png' ? new File([f], '캡처 '+z(t.getMonth()+1)+z(t.getDate())+'-'+z(t.getHours())+z(t.getMinutes())+z(t.getSeconds())+'.png', {type:f.type}) : f));
+    if(!$('#sheet').classList.contains('on')) return;
+    if(fs.length===1 && /^image\//.test(fs[0].type)){ const i=document.createElement('img'), u=URL.createObjectURL(fs[0]); i.className='shot'; i.alt='보낼 사진'; i.onload=i.onerror=()=>URL.revokeObjectURL(u); i.src=u; const l=$('#sheetBox .dlist'); if(l) l.replaceWith(i); }
+    const go=$('#sheetBox .go'); if(go) go.focus();   // 엔터로 바로 보내기
+  });
+  document.addEventListener('keydown', e=>{ if(PC && e.key==='Escape' && $('#sheet').classList.contains('on')) closeSheet(); });
+
+  // ---------- PC: ✂ 윈도우 캡처 (Win+Shift+S와 같은 화면) ----------
+  $('#snipBtn').addEventListener('click', ()=>{
+    $('#msg').focus(); toast('끌어서 고른 다음 여기서 Ctrl + V를 누르세요.');
+    const a=document.createElement('a'); a.href='ms-screenclip:'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>{ if(document.hasFocus()) toast('캡처가 안 뜨면 Win + Shift + S를 누르세요.'); }, 2600);
+  });
+
+  // ---------- PC: 📌 항상 위에 띄우기 ----------
+  // 작은 창 안에 깜빵텔을 하나 더 열고, 원래 창은 쉬게 함
+  let pipWin=null, pipRoom=null;
+  async function openPip(){
+    if(!('documentPictureInPicture' in window)){ toast('이 브라우저에서는 안 돼요. 엣지나 크롬 최신 버전으로 열어 주세요.'); return; }
+    if(pipWin){ pipWin.close(); return; }
+    const room=pipRoom=curRoom; let w;
+    try{ w=await window.documentPictureInPicture.requestWindow({width:380, height:560}); }catch(e){ toast('작은 창을 열지 못했어요. 회사 설정에서 막았을 수 있어요.'); return; }
+    pipWin=w; w.kkbAt=x=>{ pipRoom=x; }; if(curRoom) leaveChat(); else showRooms(); $('#pipCover').classList.add('on');
+    const d=w.document, f=d.createElement('iframe'); d.title='깜빵텔'; d.documentElement.style.height='100%'; d.body.style.cssText='margin:0;height:100%;overflow:hidden;background:'+getComputedStyle(document.body).backgroundColor;
+    f.style.cssText='border:0;width:100%;height:100%;display:block'; f.allow='clipboard-read; clipboard-write'; f.src=location.origin+location.pathname+'?pip='+(room?'chat':'list'); d.body.appendChild(f);
+    w.addEventListener('pagehide', ()=>{ const r=pipRoom; pipWin=null; $('#pipCover').classList.remove('on'); if(me && r && allRooms().indexOf(r)>=0) openRoom(r); });
+  }
+  $('#pipBack').addEventListener('click', ()=>{ if(pipWin) pipWin.close(); });
 })();
 </script>
 </body>
