@@ -202,6 +202,28 @@
   #snipBtn,.pconly{display:none;} .pc.win #snipBtn{display:flex;} .menu .pconly{display:none;} .pc:not(.pip) .menu .pconly{display:block;}
   .shot{display:block; max-width:100%; max-height:42vh; margin:4px auto 0; border-radius:10px; border:0.5px solid var(--line);}
   #pipCover{display:none; position:fixed; inset:0; z-index:110; background:var(--bg); flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; padding:24px;} #pipCover.on{display:flex;} #pipCover b{font-size:calc(17px*var(--fs));} #pipCover span{color:var(--muted); font-size:calc(13.5px*var(--fs)); line-height:1.6;} #pipCover .btn{width:auto; padding:12px 22px;}
+  /* v2.6 이모티콘 창 */
+  #emojiPanel{flex:0 0 auto; flex-direction:column; flex-wrap:nowrap; gap:0; padding:0; height:min(300px,44vh); max-height:none; overflow:hidden;}
+  .etabs{display:flex; flex:0 0 auto; border-bottom:0.5px solid var(--line); padding:0 4px;}
+  .etabs button{flex:1 1 0; min-width:0; background:none; border:none; border-bottom:2.5px solid transparent; color:var(--muted); padding:6px 0 4px; font-family:inherit; font-size:19px; line-height:1.2; cursor:pointer; opacity:.75;}
+  .etabs button small{display:block; font-size:10.5px; margin-top:1px; white-space:nowrap;}
+  .etabs button.on{border-color:var(--accent); color:var(--text); opacity:1;}
+  .ebody{flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; padding:0 8px 8px; position:relative;}
+  .ebody h4{margin:0; padding:9px 4px 3px; font-size:calc(12px*var(--fs)); font-weight:600; color:var(--muted);}
+  .egrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(42px,1fr));}
+  .egrid .emj{width:auto; height:42px; font-size:26px; background:none; border:none; padding:0; font-family:inherit;}
+  .pc .egrid .emj:hover{background:var(--panel2);}
+  .tg-row.wait{background:var(--panel2);}
+  #newVer{display:none; position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:115; border:none; border-radius:22px; padding:12px 20px; background:var(--accent); color:#fff; font:600 15px/1.2 inherit; font-family:inherit; box-shadow:0 6px 20px rgba(0,0,0,.35); cursor:pointer; white-space:nowrap;} #newVer.on{display:block;}
+  /* 업데이트 공지·기록 */
+  #news{display:none; position:fixed; inset:0; z-index:112; background:rgba(0,0,0,.55); align-items:center; justify-content:center; padding:20px;} #news.on{display:flex;}
+  .nbox{width:100%; max-width:420px; max-height:min(620px,86vh); display:flex; flex-direction:column; background:var(--panel); border-radius:18px; overflow:hidden; box-shadow:0 12px 40px rgba(0,0,0,.4);}
+  .nbox h3{margin:0; padding:20px 20px 4px; font-size:calc(19px*var(--fs)); font-weight:600; line-height:1.35;} .nbox .nsub{padding:0 20px 10px; color:var(--muted); font-size:calc(13px*var(--fs));}
+  .nlist{flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; padding:2px 20px 8px;}
+  .nver{border-top:0.5px solid var(--line); padding:14px 0 6px;} .nver:first-child{border-top:none; padding-top:4px;}
+  .nver b.v{font-size:calc(16px*var(--fs)); font-weight:600; color:#5aa9ff;} body.light .nver b.v{color:#1c62d6;} .nver .vd{margin-left:8px; font-size:calc(12px*var(--fs)); color:var(--muted);}
+  .nver ul{margin:8px 0 0; padding-left:19px;} .nver li{margin:0 0 8px; font-size:calc(14.5px*var(--fs)); line-height:1.5; word-break:keep-all; overflow-wrap:anywhere;}
+  .nfoot{padding:10px 16px 16px; flex:0 0 auto;} .nfoot .btn{margin:0;}
 </style>
 </head>
 <body>
@@ -240,7 +262,7 @@
 </div></div>
 
 <div class="screen" id="scRooms">
-  <div class="tg-head"><span class="tg-brand">깜빵텔</span><span class="ver">v2.5.1</span><span class="grow"></span><button class="hbtn" id="menuBtn" aria-label="메뉴" style="font-size:22px;">⋮</button></div>
+  <div class="tg-head"><span class="tg-brand">깜빵텔</span><span class="ver">v2.6</span><span class="grow"></span><button class="hbtn" id="menuBtn" aria-label="메뉴" style="font-size:22px;">⋮</button></div>
   <div class="srch"><span>🔍</span><input id="gs" placeholder="모든 대화에서 검색" autocomplete="off" enterkeyhint="search"><button class="hbtn" id="gsX" aria-label="지우기" style="visibility:hidden">×</button></div>
   <div class="tg-list" id="roomList"></div><div class="tg-list" id="srchList"></div>
   <div class="menu" id="menu">
@@ -252,6 +274,7 @@
     <button data-act="theme" id="themeItem">☀️ 밝은 화면으로</button>
     <button data-act="font">🔠 글자 크기</button>
     <button data-act="status" id="statusItem">🔕 상단 표시 숨기기</button>
+    <button data-act="log">📋 업데이트 기록</button>
     <button data-act="pw">🔑 내 비밀번호 바꾸기</button>
     <button data-act="logout">🚪 로그아웃</button>
   </div>
@@ -316,6 +339,8 @@
 </div>
 <div id="dropHint"><div>📥 여기에 놓으세요<small>파일·사진은 확인한 뒤 보내고, 링크는 입력칸에 들어가요</small></div></div>
 <div id="pipCover"><b>📌 작은 창에서 쓰는 중이에요</b><span>이 창은 닫지 말고 내려 두세요.<br>닫으면 작은 창도 같이 닫혀요.</span><button class="btn" id="pipBack">여기로 되돌리기</button></div>
+<div id="news" role="dialog" aria-modal="true" aria-labelledby="newsT"><div class="nbox"><h3 id="newsT"></h3><div class="nsub" id="newsS"></div><div class="nlist" id="newsL"></div><div class="nfoot"><button class="btn" id="newsOk">닫기</button></div></div></div>
+<button id="newVer">🔄 새 버전이 있어요. 눌러서 바꾸기</button>
 <div id="toast"></div>
 <div class="screen" id="scStorage">
   <header><button class="hbtn" id="stBack" aria-label="뒤로">‹</button><div class="htitle">☁️ 저장공간 관리</div></header>
@@ -333,6 +358,9 @@
 <script>
 (function(){
   "use strict";
+  if(!window.firebase || !firebase.auth || !firebase.database){
+    document.body.innerHTML='<div style="margin:auto;padding:24px;text-align:center;line-height:1.7">인터넷에 연결되지 않았어요.<br><button class="btn" onclick="location.reload()">다시 열기</button></div>'; return;
+  }
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyD8UTUljNYCzysM3p6UFuq4ONtXa3rWsDc",
     authDomain: "ssuseungchat.firebaseapp.com",
@@ -343,7 +371,6 @@
     appId: "1:613925931950:web:0ce4621d156ca3dea3d63f"
   };
   const SALT = "ssuseung-chat-v3";
-  const EMOJIS = ["😀","😄","😊","🥰","😍","😘","😎","🤩","🥳","😅","😂","🤣","🙂","😉","😌","😴","🤔","😮","😢","😭","😤","😠","🥹","😇","👍","👎","👏","🙏","💪","🙌","👌","✌️","🔥","✨","⭐","💯","❤️","🧡","💛","💚","💙","💜","🎉","🎂","☕","🍚"];
 
   const $ = s => document.querySelector(s);
   const ADMIN="쑤쑤", REACTS=["❤️","👍","👎","🔥","🥰","👏","😁"], TS=firebase.database.ServerValue.TIMESTAMP;
@@ -377,21 +404,29 @@
   function loginNote(t){ const e=$('#loginErr'); e.textContent='ℹ️ '+t; e.style.display='block'; }
 
   // 로그인 상태가 바뀔 때마다 (앱을 켤 때 포함) 여기로 와요
-  let booted=false;
+  let booted=false, ready=false, snapOn=false, pend=null;
+  async function readConfig(user){   // 연결이 늦으면 될 때까지 다시. 권한이 없을 때만 null
+    for(;;){
+      try{ const s=await db.ref('config').get(); return s.exists() ? s.val() : null; }catch(e){ if(/permission/i.test(e && e.message || '')) return null; }
+      if(auth.currentUser!==user) return null;
+      toast('연결 중이에요…'); await new Promise(r=>setTimeout(r,1500));
+    }
+  }
   auth.onAuthStateChanged(async user=>{
-    if(!user){ me=null; CONFIG=null; leaveQuietly(); appCall('clearSession'); show('#scLogin'); booted=true; return; }
+    if(!user){ newsMark=null; $('#news').classList.remove('on'); ready=false; snapOn=false; pend=null; dropSnap(); me=null; CONFIG=null; leaveQuietly(); appCall('clearSession'); show('#scLogin'); booted=true; return; }
     const name = nameOfEmail(user.email);
-    try{
-      const snap = await db.ref('config').get();
-      CONFIG = snap.exists() ? snap.val() : null;
-    }catch(e){ CONFIG=null; }
+    const cfg = await readConfig(user); if(auth.currentUser!==user) return;
+    CONFIG = cfg;
     const u = CONFIG && CONFIG.users && CONFIG.users[keyOf(name)];
     if(!u){ await auth.signOut(); loginNote('이 계정은 깜빵텔 사용자로 등록돼 있지 않아요.'); return; }
-    me = u;
+    const keep = snapOn && me && me.name===u.name ? {LAST,RR,UNREAD,NAMES,PROFILES,ROOMPHOTO} : null, seen=snapOn; snapOn=false;
+    me = u; ready=true;
     CONFIG.rooms=CONFIG.rooms||{}; CONFIG.rooms[savedId()]={title:'저장한 메시지', members:[me.name]};
     appCall('setSession', u.name, user.refreshToken||'', (u.rooms||[]).join(','));
-    startListWatch(); startPresence(); setTimeout(cleanExpired, 4000);
-    if(!booted || $('#scLogin').classList.contains('on')) routeAfterLogin();
+    startListWatch(keep); startPresence(); setTimeout(checkNews, 600); setTimeout(cleanExpired, 4000);
+    const p=pend; pend=null; document.querySelectorAll('.tg-row.wait').forEach(r=>r.classList.remove('wait'));
+    if(seen && keep){ if(IN_APP) appCall('setActiveRoom', ''); renderRooms(); if(p && allRooms().indexOf(p)>=0) openRoom(p); }
+    else if(!booted || $('#scLogin').classList.contains('on')) routeAfterLogin();
     booted=true;
   });
   function leaveQuietly(){
@@ -470,7 +505,7 @@
   function renderRooms(){
     if(!me || !CONFIG) return;
     const list=$('#roomList'), rooms=allRooms();
-    if(list.dataset.r!==me.name+rooms.join()){ list.dataset.r=me.name+rooms.join(); list.innerHTML=''; rooms.forEach(room=>{ const r=document.createElement('div'); r.className='tg-row'; r.addEventListener('click', ()=>openRoom(room)); list.appendChild(r); }); }
+    if(list.dataset.r!==me.name+rooms.join()){ list.dataset.r=me.name+rooms.join(); list.innerHTML=''; rooms.forEach(room=>{ const r=document.createElement('div'); r.className='tg-row'; r.addEventListener('click', ()=>{ if(ready){ openRoom(room); return; } pend=room; list.querySelectorAll('.wait').forEach(x=>x.classList.remove('wait')); r.classList.add('wait'); }); list.appendChild(r); }); }
     rooms.forEach((room,i)=>{
       const L=LAST[room], n=UNREAD[room]||0;
       let prev='<span style="opacity:.7">아직 메시지가 없어요</span>', chk='';
@@ -492,9 +527,10 @@
         + '<div class="tg-bot"><span class="tg-prev">'+prev+'</span>'+(n>0?'<span class="badge">'+(n>99?'99+':n)+'</span>':'')+'</div></div>';
       const row=list.children[i]; if(row._h!==html){ row._h=html; row.innerHTML=html; }   // 바뀐 줄만 다시 그림
     });
+    if(ready) saveSnap();
   }
   function stopListWatch(){
-    LW.forEach(f=>{ try{ f(); }catch(e){} }); LW=[];
+    dropKeep(); LW.forEach(f=>{ try{ f(); }catch(e){} }); LW=[];
     Object.keys(UQ).forEach(r=>{ try{ UQ[r].q.off('value', UQ[r].cb); }catch(e){} }); UQ={};
     LAST={}; NAMES={}; RR={}; UNREAD={}; PRES={}; USAGE={}; STO={}; PROFILES={}; ROOMPHOTO=null;
   }
@@ -511,8 +547,8 @@
     UQ[room]={q, from, cb};
     q.on('value', cb, ()=>{});
   }
-  function startListWatch(){
-    stopListWatch();
+  function startListWatch(keep){
+    stopListWatch(); if(keep) ({LAST,RR,UNREAD,NAMES,PROFILES,ROOMPHOTO}=keep);
     const on=(ref, cb)=>{ ref.on('value', cb, ()=>{}); LW.push(()=>ref.off('value', cb)); };
     allRooms().forEach(room=>{
       on(db.ref('lastmsg/'+room), s=>{
@@ -530,6 +566,7 @@
     on(db.ref('presence'), s=>{ PRES=s.val()||{}; renderRooms(); headerSub(); });
     on(db.ref('usage'), s=>{ USAGE=s.val()||{}; });
     watchTyping(on); const fam=(me.rooms||[]).indexOf('family')>=0; $('#evItem').style.display=fam?'':'none'; if(fam) on(db.ref('events/family'), s=>{ EV=s.val()||{}; renderEv(); });
+    (me.rooms||[]).forEach(keepRoom);
     watchNames(on);
     if(me.name===ADMIN) watchStorage(on);
     on(db.ref('profiles'), s=>{ PROFILES=s.val()||{}; renderRooms(); if(curRoom) $('#chatAv').outerHTML=avatarHTML(curRoom,true).replace('class="av sm','id="chatAv" class="av sm'); });
@@ -544,7 +581,7 @@
   let photoTarget=null;
   $('#menu').addEventListener('click', e=>{
     const b=e.target.closest('button'); if(!b) return;
-    const act=b.dataset.act; closeMenu();
+    const act=b.dataset.act; closeMenu(); if(!ready && ['theme','font','logout','status','log'].indexOf(act)<0){ toast('연결 중이에요. 잠시 뒤 다시 눌러 주세요.'); return; }
     if(act==='myphoto'){ photoTarget='profiles/'+keyOf(me.name); $('#photoInput').click(); }
     else if(act==='famphoto'){ photoTarget='roomphoto/family'; $('#photoInput').click(); }
     else if(act==='events'){ openEv(); }
@@ -553,6 +590,7 @@
     else if(act==='font'){ openFont(); }
     else if(act==='storage'){ showStorage(); }
     else if(act==='status'){ appCall('openStatusSetting'); }
+    else if(act==='log'){ openLog(); }
     else if(act==='pw'){ showAdmin(); }
     else if(act==='logout'){ $('#logoutBtn').click(); }
   });
@@ -636,7 +674,7 @@
     if(readsRef) readsRef.on('value', readsCb);
     msgRef=db.ref('messages/'+id);
     if(!IN_APP && ('Notification' in window)&&Notification.permission==='default') $('#notifBar').style.display='block'; else $('#notifBar').style.display='none';
-    show('#scChat'); if(at) goTo(at); else { goLive(); setTimeout(()=>{ if($('#scChat').classList.contains('on')) $('#msg').focus(); },100); }
+    show('#scChat'); if(at) goTo(at); else { goLive(); setTimeout(()=>{ if($('#scChat').classList.contains('on') && !$('#news').classList.contains('on')) $('#msg').focus(); },100); }
     try{ if(!(history.state&&history.state.v==='chat')) history.pushState({v:'chat'}, '', '#chat'); }catch(e){}
   }
   function leaveChat(){
@@ -680,7 +718,8 @@
 
   // ---------- 메시지 불러오기 (최근 것부터, 위로 올리면 더) ----------
   // 화면에는 늘 이어진 한 구간만 둠. live=true면 구간 끝이 최신 메시지
-  const FIRST=100, PAGE=60;
+  const FIRST=30, PAGE=60;
+  let bulk=0;   // 한꺼번에 그리는 중이면 자리 계산을 미룸
   let OFFS=[], live=true, topMore=false, botMore=false, busy=false, gen=0, anc=null, SRC={reactions:{},votes:{}}, VOTES={};
   function resetList(){
     gen++; OFFS.forEach(f=>f()); OFFS=[]; MSGS={}; REACT={}; VOTES={}; SRC={reactions:{},votes:{}}; $('#list').innerHTML=''; topMore=botMore=busy=false; anc=null; downBtn();
@@ -691,7 +730,7 @@
   function listen(q, tail, done){
     const g=gen, win=new Set(), keys=[]; let first=true;
     const H={
-      child_added:s=>{ win.add(s.key); if(first) keys.push(s.key); addMessage(s.key, s.val(), live && !first && !(lastKey()>s.key)); if(tail) scheduleRead(); },
+      child_added:s=>{ win.add(s.key); if(first){ keys.push(s.key); bulk++; try{ addMessage(s.key, s.val(), false); }finally{ bulk--; } } else addMessage(s.key, s.val(), live && !(lastKey()>s.key)); if(tail) scheduleRead(); },
       child_changed:s=>changed(s.key, s.val()),
       child_removed:s=>{ const k=s.key; win.delete(k); let low=tail; win.forEach(x=>{ if(x<k) low=false; });
         if(!low || !MSGS[k]){ removed(k); return; }
@@ -717,7 +756,7 @@
   const firstKey=()=>{ const r=$('#list').querySelector('.row'); return r&&r.dataset.k; }, lastKey=()=>{ const r=$('#list').querySelectorAll('.row'); return r.length?r[r.length-1].dataset.k:null; };
   function goLive(){
     resetList(); live=true; atBottom=true; busy=true;
-    listen(msgRef.limitToLast(FIRST), true, ks=>{ busy=false; topMore=ks.length>=FIRST; watchRange(ks[0]||null, null); renderDays(); });
+    const room=curRoom; listen(firstQ(room), true, ks=>{ busy=false; topMore=ks.length>=FIRST; keepRoom(room); watchRange(ks[0]||null, null); renderDays(); });
   }
   function older(){
     const k=firstKey(); if(busy || !topMore || !k) return; busy=true; const g=gen, t=setTimeout(()=>{ if(g===gen) toast('지난 대화를 불러오는 중…'); }, 700);
@@ -745,7 +784,7 @@
   }
   // 위쪽에 줄이 더 생겨도 보던 자리를 지킴
   function saveAnc(){ const l=$('#list'), t=l.scrollTop; anc=null; for(const r of l.querySelectorAll('.row')) if(r.offsetTop-l.offsetTop+r.offsetHeight>t){ anc={r, d:r.offsetTop-t}; break; } }
-  function settle(){ if(atBottom) scrollDown(); else if(anc && anc.r.isConnected){ const l=$('#list'), t=anc.r.offsetTop-anc.d; if(Math.abs(l.scrollTop-t)>1) l.scrollTop=t; } }
+  function settle(){ if(bulk) return; if(atBottom) scrollDown(); else if(anc && anc.r.isConnected){ const l=$('#list'), t=anc.r.offsetTop-anc.d; if(Math.abs(l.scrollTop-t)>1) l.scrollTop=t; } }
   function downBtn(){ const l=$('#list'); $('#downBtn').classList.toggle('on', !!curRoom && (!live || l.scrollHeight-l.scrollTop-l.clientHeight>l.clientHeight)); }
   $('#downBtn').addEventListener('click', ()=>{ if(live) scrollDown(); else goLive(); });
   $('#list').addEventListener('scroll', ()=>{
@@ -898,7 +937,7 @@
   }
   function closeSheet(){ $('#sheet').classList.remove('on'); }
   $('#sheet').addEventListener('click', e=>{ if(e.target.id==='sheet') closeSheet(); });
-  function closeOverlays(){ let r=false; [['#sheet',closeSheet],['#mm',closeMM],['#lightbox',closeLB],['#cmenu',closeCM],['#findBar',closeFind]].forEach(x=>{ if($(x[0]).classList.contains('on')){ x[1](); r=true; } }); return r; }
+  function closeOverlays(){ let r=false; [['#news',closeNews],['#sheet',closeSheet],['#mm',closeMM],['#lightbox',closeLB],['#cmenu',closeCM],['#findBar',closeFind]].forEach(x=>{ if($(x[0]).classList.contains('on')){ x[1](); r=true; } }); return r; }
 
   // 전달
   function pickRoom(k){
@@ -959,17 +998,14 @@
     const c=ctx;
     if(c && c.mode==='edit') editMsg(c.k, t).catch(e=>toast('수정하지 못했어요: '+e.message));
     else sendMsg(Object.assign({type:'text', text:t}, takeReply())).catch(e=>sys('⚠ 전송 실패: '+e.message));
-    if(c && c.mode==='edit') clearCtx(); else { clearCtx(); el.value=''; el.style.height='auto'; saveDraft(); stopTyping(); }
-    $('#emojiPanel').classList.remove('on');
+    if(c && c.mode==='edit') clearCtx(); else { clearCtx(); sentT=t; sentAt=Date.now(); el.value=''; el.style.height='auto'; saveDraft(); stopTyping(); }
+    if(PC) $('#emojiPanel').classList.remove('on');
   }
   function takeReply(){ if(!ctx || ctx.mode!=='reply') return {}; const r={reply:{k:ctx.k, s:ctx.s, t:ctx.t}}; clearCtx(); return r; }
   $('#sendBtn').addEventListener('click', sendText);
   $('#msg').addEventListener('input', function(){ this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,110)+'px'; saveDraft(); typing(); });
   $('#msg').addEventListener('keydown', e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); sendText(); } });
 
-  // emoji
-  const ep=$('#emojiPanel'); EMOJIS.forEach(em=>{ const b=document.createElement('div'); b.className='emj'; b.textContent=em; b.addEventListener('click', ()=>{ const m=$('#msg'); m.value+=em; m.focus(); m.dispatchEvent(new Event('input')); }); ep.appendChild(b); });
-  $('#emojiBtn').addEventListener('click', ()=> ep.classList.toggle('on'));
 
   // ---------- 📎 첨부 (조각으로 나눠 데이터베이스에 저장) ----------
   const CHUNK=480000, MAX_FILE=100*1048576, MAX_PHOTO=10*1048576, QUOTA=1073741824, DAY=86400000, CANCEL={message:'취소했어요.'};
@@ -1115,7 +1151,7 @@
 
   // 기간이 지난 파일 정리 (누군가 앱을 열 때)
   async function cleanExpired(){
-    if(!me) return; const rooms=allRooms().concat(me.name===ADMIN ? otherSaved() : []);
+    if(!me || !ready) return; const rooms=allRooms().concat(me.name===ADMIN ? otherSaved() : []);
     for(const room of rooms){
       try{ const v=(await db.ref('storage/'+room).orderByChild('x').startAt(1).endAt(now()-60000).once('value')).val()||{};
         for(const id of Object.keys(v)){ const u={}; if(await dropFile(room,id,u)) await db.ref().update(u); }
@@ -1143,10 +1179,16 @@
 
   // ---------- 접속 상태 ----------
   let online=true, seenConn=false, dropped=false, connT=null, myConn=null;
-  function isOnline(n){ const p=n && PRES[keyOf(n)]; return !!(p && p.c); }
+  const BEAT=60000, STALE=150000, IDLE=300000;   // 1분마다 표시, 2분 반 소식이 없으면 끊긴 것, 5분 안 쓰면 자리 비움
+  let lastAct=Date.now(), beatAt=0;
+  const beats=p=>Object.values((p&&p.c)||{}).filter(x=>typeof x==='number');
+  function isOnline(n){ return !!n && beats(PRES[keyOf(n)]).some(t=>t>now()-STALE); }
+  // 예전에 끊기면서 지워지지 않고 남은 내 표시를 치움
+  function dropGhosts(u){ const c=(PRES[keyOf(me.name)]||{}).c||{}; Object.keys(c).forEach(k=>{ if(!(k in u) && !(typeof c[k]==='number' && c[k]>now()-600000)) u[k]=null; }); }
+  ['pointerdown','pointermove','keydown','wheel','touchstart','focus'].forEach(t=>window.addEventListener(t, ()=>{ lastAct=Date.now(); if(!myConn) setPresence(); }, {passive:true, capture:true}));
   function lastSeen(n){
     if(isOnline(n)) return '온라인';
-    const t=(PRES[keyOf(n)]||{}).last; if(!t) return '';
+    const p=PRES[keyOf(n)]||{}, t=Math.max(+p.last||0, ...beats(p)); if(!t) return '';
     const d=new Date(t), a=new Date(), days=Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/DAY);
     const h=d.getHours(), hm=(h<12?'오전 ':'오후 ')+(h%12||12)+':'+String(d.getMinutes()).padStart(2,'0');
     return (days<=0?hm:days===1?'어제 '+hm:fmtDay(t))+'까지 접속함';
@@ -1160,17 +1202,18 @@
     const ty=online?typers(curRoom):[]; if(ty.length){ t=ty.join(', ')+' 입력 중…'; on=true; }
     el.textContent=t; el.classList.toggle('on', on && online);
   }
-  setInterval(headerSub, 30000);
+  setInterval(()=>{ setPresence(); headerSub(); if(me && $('#scRooms').classList.contains('on')) renderRooms(); }, 20000);
   function setPresence(){
-    if(!me) return; const base=db.ref('presence/'+keyOf(me.name)), vis=!document.hidden && !away;
-    if(vis && !myConn){ const c=myConn=base.child('c').push(); c.onDisconnect().remove().catch(()=>{}); base.child('last').onDisconnect().set(TS).catch(()=>{}); c.set(true).catch(()=>{}); }
-    else if(!vis && myConn){ const c=myConn, u={}; myConn=null; u['c/'+c.key]=null; u.last=TS; base.update(u).catch(()=>{}); base.child('last').onDisconnect().cancel().catch(()=>{}); }
+    if(!me || !ready) return; const base=db.ref('presence/'+keyOf(me.name)), vis=!document.hidden && !away && Date.now()-lastAct<IDLE;
+    if(vis && !myConn){ const c=myConn=base.child('c').push(); c.onDisconnect().remove().catch(()=>{}); base.child('last').onDisconnect().set(TS).catch(()=>{}); c.set(TS).catch(()=>{}); beatAt=Date.now(); }
+    else if(vis){ if(Date.now()-beatAt>=BEAT){ beatAt=Date.now(); const u={}; u[myConn.key]=TS; dropGhosts(u); base.child('c').update(u).catch(()=>{}); } }
+    else if(myConn){ const c=myConn, u={}, idle=!document.hidden && !away; myConn=null; u['c/'+c.key]=null; u.last=idle ? lastAct+offset : TS; base.update(u).catch(()=>{}); base.child('last').onDisconnect().cancel().catch(()=>{}); }
   }
   let away=false;
-  window.kkbVisible=function(v){ away=!v; setPresence(); };   // 앱이 알려 주는 화면 켜짐/꺼짐
+  window.kkbVisible=function(v){ away=!v; if(v) lastAct=Date.now(); setPresence(); };   // 앱이 알려 주는 화면 켜짐/꺼짐
   function startPresence(){ myConn=null; setPresence(); }
   async function stopPresence(){ const a=away; away=true; setPresence(); away=a; await new Promise(r=>setTimeout(r,250)); }
-  document.addEventListener('visibilitychange', setPresence);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) lastAct=Date.now(); setPresence(); });
   window.addEventListener('pageshow', setPresence);
   db.ref('.info/connected').on('value', s=>{
     clearTimeout(connT);
@@ -1323,7 +1366,7 @@
   $('#gsX').addEventListener('click', clearSearch);
   function clearSearch(){ $('#gs').value=''; $('#gs').dispatchEvent(new Event('input')); $('#gs').blur(); }
   async function globalSearch(){
-    const q=$('#gs').value.trim(), n=gsN, l=$('#srchList'); if(!q || !me) return;
+    const q=$('#gs').value.trim(), n=gsN, l=$('#srchList'); if(!q || !me) return; if(!ready){ gsT=setTimeout(globalSearch, 500); return; }
     try{ await Promise.all(allRooms().map(ensureIndex)); }catch(e){ if(n===gsN) l.innerHTML='<div class="sechead">찾지 못했어요. 인터넷 연결을 확인해 주세요.</div>'; return; }
     if(n!==gsN || !me) return;
     const all=[]; allRooms().forEach(r=>find(r,q).forEach(k=>all.push({r,k,m:IDX[r].m[k]}))); all.sort((a,b)=>(b.m.ts||0)-(a.m.ts||0));
@@ -1535,6 +1578,132 @@
     w.addEventListener('pagehide', ()=>{ const r=pipRoom; pipWin=null; $('#pipCover').classList.remove('on'); if(me && r && allRooms().indexOf(r)>=0) openRoom(r); });
   }
   $('#pipBack').addEventListener('click', ()=>{ if(pipWin) pipWin.close(); });
+
+  // ================= v2.6 =================
+  // ---------- 이모티콘 창 (감정별) ----------
+  const EMO=[
+    ['😊','기쁨','😀 😃 😄 😁 😊 ☺️ 🙂 😉 😌 😇 😋 😛 😜 🤪 😝 😎 🤩 🥳 🤗 🤠 🤓 😺 😸 😏'],
+    ['🤣','웃김','😆 😅 😂 🤣 😹 🤭 🙃 🤡 👻 🙈 🙉 🙊 💩 🤑 🥴 😈'],
+    ['❤️','사랑','🥰 😍 😘 😗 😚 😙 😻 😽 💏 💑 👪 ❤️ 🧡 💛 💚 💙 💜 🤎 🖤 🤍 💕 💞 💓 💗 💖 💘 💝 💟 ❣️ 💋 💌 🌹'],
+    ['😢','슬픔','😢 😭 🥹 🥺 😥 😰 😓 😔 😞 😟 🙁 ☹️ 😣 😖 😩 😫 😿 💔 😕'],
+    ['😠','화남','😤 😠 😡 🤬 👿 💢 😒 🙄 😑 😐 😶 🤨 😾 👊 💣 💥'],
+    ['😮','놀람','😮 😯 😲 😳 🤯 😱 😨 😧 😦 🤔 🧐 🤫 🤐 😬 🙀 ❗ ❓ ⁉️ 👀'],
+    ['😴','피곤','😴 😪 🥱 😵 🤤 😷 🤒 🤕 🤧 🤢 🤮 🥵 🥶 💤 💊 🏥 🛌 🛀'],
+    ['👍','손짓','👍 👎 👌 ✌️ 🤞 🤟 🤙 👏 🙌 👐 🤲 🙏 🤝 💪 ✊ 🤛 🤜 👋 🤚 ✋ 👉 👈 👆 👇 ☝️ ✍️ 🙋 🙆 🙅 🙇 🤷 🤦 💁'],
+    ['🎉','축하','🎉 🎊 🎂 🎁 🎈 🎀 🏆 🥇 🏅 👑 💐 🌸 🌻 🍀 🔥 ✨ ⭐ 🌟 💯 ✅ ⭕ 💰 🎄 🎅 🎵 🎶'],
+    ['🍚','음식','🍚 🍙 🍜 🍲 🍛 🍣 🍱 🍕 🍔 🍟 🌭 🍗 🍖 🥩 🥟 🍳 🥗 🥪 🍞 🥐 🧀 🍎 🍓 🍇 🍉 🍊 🍌 🍑 🍅 🥕 🌽 🍠 🍰 🍩 🍪 🍫 🍬 🍦 🍧 🍿 ☕ 🍵 🥛 🧃 🥤 🍺 🍻 🍷 🥂 🍶'],
+    ['🐶','생활','🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐤 🦄 🐢 🐳 🐬 ☀️ ⛅ ☁️ 🌧️ ☔ ⚡ ❄️ ⛄ 🌈 🌙 🏠 🏫 🏢 🚗 🚌 🚇 🚲 ✈️ 🚶 🏃 ⚽ 🏀 ⚾ 🎮 🎬 🎤 📚 ✏️ 💻 📱 📷 📞 🔑 🛒 🗓️ ⏰']
+  ];
+  const ep=$('#emojiPanel'); let epBody=null, epTabs=null;
+  function recentEmo(){ try{ const a=JSON.parse(localStorage.getItem('kkb.emo')||'[]'); return Array.isArray(a) ? a.filter(x=>typeof x==='string').slice(0,16) : []; }catch(e){ return []; } }
+  function emoGrid(a){ return a.map(e=>'<button type="button" class="emj" tabindex="-1">'+esc(e)+'</button>').join(''); }
+  function drawRecent(){
+    const a=recentEmo(), s=epBody.firstChild; s.style.display=epTabs.firstChild.style.display=a.length?'':'none'; s.lastChild.innerHTML=emoGrid(a);
+  }
+  function buildEmo(){   // 처음 열 때 한 번만 만듦
+    const all=[['🕘','최근','']].concat(EMO);
+    ep.innerHTML='<div class="etabs">'+all.map(c=>'<button type="button" tabindex="-1" aria-label="'+c[1]+'">'+c[0]+'<small>'+c[1]+'</small></button>').join('')+'</div>'
+      +'<div class="ebody">'+all.map(c=>'<section><h4>'+(c[1]==='최근'?'최근에 쓴 것':c[1])+'</h4><div class="egrid">'+(c[2]?emoGrid(c[2].split(' ')):'')+'</div></section>').join('')+'</div>';
+    epTabs=ep.firstChild; epBody=ep.lastChild;
+    epTabs.addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; epBody.scrollTop=epBody.children[Array.prototype.indexOf.call(epTabs.children,b)].offsetTop; });
+    epBody.addEventListener('scroll', markTab, {passive:true});
+    epBody.addEventListener('click', e=>{ const b=e.target.closest('.emj'); if(b) putEmo(b.textContent); });
+  }
+  function markTab(){
+    const end=epBody.scrollTop+epBody.clientHeight>=epBody.scrollHeight-2; let n=0;
+    Array.prototype.forEach.call(epBody.children, (s,i)=>{ if(s.style.display!=='none' && (n===0 && i<=1 || s.offsetTop<=epBody.scrollTop+20)) n=i; });
+    if(end) n=epBody.children.length-1;
+    Array.prototype.forEach.call(epTabs.children, (b,i)=>b.classList.toggle('on', i===n));
+  }
+  function putEmo(em){
+    const m=$('#msg'), a=m.selectionStart, z=m.selectionEnd;
+    m.setRangeText(em, a, z, 'end'); m.dispatchEvent(new Event('input')); m.scrollTop=m.scrollHeight;
+    try{ localStorage.setItem('kkb.emo', JSON.stringify([em].concat(recentEmo().filter(x=>x!==em)).slice(0,16))); }catch(e){}
+  }
+  ep.addEventListener('mousedown', e=>e.preventDefault());   // 이모티콘을 눌러도 입력칸의 커서는 그대로
+  $('#emojiBtn').addEventListener('mousedown', e=>{ if(PC) e.preventDefault(); });
+  $('#emojiBtn').addEventListener('click', ()=>{
+    if(ep.classList.contains('on')){ ep.classList.remove('on'); if(!PC) $('#msg').focus(); return; }
+    if(!epBody) buildEmo(); drawRecent();
+    if(PC) $('#msg').focus(); else $('#msg').blur();   // 폰은 키보드 자리에 이모티콘 창
+    ep.classList.add('on'); epBody.scrollTop=0; markTab();
+  });
+  $('#msg').addEventListener('focus', ()=>{ if(!PC) ep.classList.remove('on'); });
+
+  // ---------- 보내도 키보드가 닫히지 않게 ----------
+  let kbOn=false, sentT='', sentAt=0;
+  $('#sendBtn').addEventListener('pointerdown', ()=>{ kbOn=document.activeElement===$('#msg'); });
+  $('#sendBtn').addEventListener('mousedown', e=>e.preventDefault());
+  $('#sendBtn').addEventListener('click', ()=>{ if(kbOn && document.activeElement!==$('#msg')) $('#msg').focus(); kbOn=false; });
+  // 한글을 쓰던 중에 보내면 일부 키보드가 마지막 글자를 다시 넣는 것을 지움
+  $('#msg').addEventListener('input', ()=>{ const m=$('#msg'); if(sentT && Date.now()-sentAt<150 && m.value && m.value.length<=2 && sentT.endsWith(m.value)){ m.value=''; fitMsg(); saveDraft(); stopTyping(); } });
+
+  // ---------- 방을 다시 열 때 새로 받지 않게 ----------
+  // 최근 메시지를 계속 지켜보고 있으면 Firebase가 기억해 두었다가 바로 줌
+  let KEEP={};
+  function firstQ(room){ return db.ref('messages/'+room).limitToLast((UNREAD[room]||0)>FIRST-5 ? 100 : FIRST); }
+  function keepRoom(room){ if(KEEP[room]) return; const q=db.ref('messages/'+room).limitToLast(FIRST), cb=()=>{}; KEEP[room]=()=>q.off('value', cb); q.on('value', cb, ()=>{ delete KEEP[room]; }); }
+  function dropKeep(){ Object.keys(KEEP).forEach(r=>KEEP[r]()); KEEP={}; }
+
+  // ---------- 켜자마자 지난 목록 보여 주기 ----------
+  const SNAP='kkb.snap';
+  function saveSnap(){ clearTimeout(saveSnap._t); saveSnap._t=setTimeout(()=>{
+    if(!ready || !me || !CONFIG || PIP) return;
+    try{ localStorage.setItem(SNAP, JSON.stringify({me, CONFIG, LAST, RR, UNREAD, NAMES, PROFILES, ROOMPHOTO})); }catch(e){ dropSnap(); }
+  }, 800); }
+  function dropSnap(){ clearTimeout(saveSnap._t); try{ localStorage.removeItem(SNAP); }catch(e){} }
+  function showSnap(){
+    if(PIP) return; let s=null; try{ s=JSON.parse(localStorage.getItem(SNAP)); }catch(e){}
+    if(!s || !s.me || !s.CONFIG || !s.CONFIG.rooms || !s.CONFIG.users) return;
+    const last=localStorage.getItem('chat.lastRoom'); if(!IN_APP && (last || (s.me.rooms||[]).length===1)) return;   // 브라우저는 마지막 방으로 바로 가므로
+    me=s.me; CONFIG=s.CONFIG; LAST=s.LAST||{}; RR=s.RR||{}; UNREAD=s.UNREAD||{}; NAMES=s.NAMES||{}; PROFILES=s.PROFILES||{}; ROOMPHOTO=s.ROOMPHOTO||null;
+    snapOn=true; try{ showRooms(); }catch(e){ snapOn=false; me=null; CONFIG=null; dropSnap(); }
+  }
+  showSnap();
+
+  // ---------- 화면 파일을 기기에 저장 (sw.js) ----------
+  $('#newVer').addEventListener('click', ()=>location.reload());
+  if('serviceWorker' in navigator && !PIP){
+    navigator.serviceWorker.addEventListener('message', e=>{ if(e.data && e.data.t==='new') $('#newVer').classList.add('on'); });
+    navigator.serviceWorker.startMessages && navigator.serviceWorker.startMessages();
+    navigator.serviceWorker.register('sw.js').catch(()=>{});   // 파일이 없으면 예전처럼 매번 받음
+  }
+
+  // ---------- 업데이트 공지와 기록 ----------
+  // 새 버전을 만들 때마다 맨 위에 한 덩어리를 넣으면 공지와 기록에 함께 나옴
+  const NEWS=[
+    {v:'2.6', d:'2026-12-24', t:['이모티콘이 여러 줄로 보이고, 감정별로 나뉘고, 많아졌어요.','최근에 쓴 이모티콘이 따로 모여요.','폰에서 보내기를 눌러도 키보드가 닫히지 않아요.','대화방 열기와 앱 켜기가 빨라졌어요.','앱을 켜 두기만 하고 5분 동안 쓰지 않으면 온라인으로 보이지 않아요.','업데이트 공지가 뜨고, 지난 기록은 ⋮의 업데이트 기록에서 볼 수 있어요.']},
+    {v:'2.5.1', d:'2026-12-24', t:['폰 앱을 켜면 대화목록이 먼저 나와요.']},
+    {v:'2.5', d:'2026-12-24', t:['컴퓨터에서 상대방 말풍선이 더 잘 보여요.','컴퓨터에서 📌 항상 위에 띄우기를 쓸 수 있어요.','컴퓨터에서 캡처를 Ctrl + V로 붙여넣어 보내요. ✂️로 부분 캡처도 해요.','대화방 이름을 바꿀 수 있어요.','안 읽은 글이 시작되는 곳에 선이 보여요.','목록 맨 위에 버전이 보여요.']},
+    {v:'2.4', d:'2026-12-24', t:['주소를 누르면 바로 열려요.','위로 올리면 지난 대화가 계속 나와요.','쓰던 글이 앱을 꺼도 남아 있어요.','대화를 검색할 수 있어요.','사진과 파일을 모아 볼 수 있어요.','상대방이 입력 중이면 보여요.','가족 일정과 투표가 생겼어요.','컴퓨터에서 파일을 끌어다 놓아 보낼 수 있어요.']},
+    {v:'2.3', d:'2026-12-22', t:['100MB까지 파일을 보낼 수 있어요.','나만 보는 저장한 메시지가 생겼어요.','메시지에 답장, 수정, 전달, 고정, 반응을 할 수 있어요.','누가 접속해 있는지 보여요.','글자 크기를 바꿀 수 있어요.']}
+  ];
+  const VER=NEWS[0].v, verNum=v=>String(v||'').split('.').reduce((a,x,i)=>a+(parseInt(x,10)||0)*[1e6,1e3,1][i], 0);
+  let newsMark=null;   // 공지로 떠 있을 때만: 닫으면 봤다고 적을 사람
+  const seenKey=u=>'kkb.seen.'+u;
+  function openNews(list, title, sub, mark){
+    newsMark=mark||null; $('#newsT').textContent=title; $('#newsS').textContent=sub; $('#newsOk').textContent=mark?'확인했어요':'닫기';
+    $('#newsL').innerHTML=list.map(n=>'<div class="nver"><b class="v">v'+esc(n.v)+'</b><span class="vd">'+esc(n.d.replace(/-0?/g,'. '))+'</span><ul>'+n.t.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join('');
+    if(document.activeElement && document.activeElement!==document.body) document.activeElement.blur();
+    $('#news').classList.add('on'); $('#newsL').scrollTop=0;
+  }
+  function openLog(){ openNews(NEWS, '업데이트 기록', '지금 버전은 v'+VER+'이에요.', null); }
+  function closeNews(){
+    $('#news').classList.remove('on'); const u=newsMark; newsMark=null; if(!u) return;
+    try{ localStorage.setItem(seenKey(u), VER); }catch(e){}
+    if(me && keyOf(me.name)===u) db.ref('seen/'+u).set(VER).catch(()=>{});   // 다른 기기에서도 안 뜨게
+  }
+  async function checkNews(){
+    if(PIP || !me) return; const u=keyOf(me.name); let seen='';
+    try{ seen=localStorage.getItem(seenKey(u))||''; }catch(e){}
+    if(verNum(seen)<verNum(VER)) try{ const s=(await db.ref('seen/'+u).once('value')).val(); if(verNum(s)>verNum(seen)) seen=s; }catch(e){}   // 규칙을 아직 안 바꿨으면 이 기기 기록만 봄
+    if(!me || keyOf(me.name)!==u || verNum(seen)>=verNum(VER) || $('#news').classList.contains('on')) return;
+    const list=seen ? NEWS.filter(n=>verNum(n.v)>verNum(seen)) : [NEWS[0]];
+    openNews(list, '깜빵텔이 v'+VER+'으로 바뀌었어요', '새로워진 점이에요. 나중에 ⋮의 업데이트 기록에서 다시 볼 수 있어요.', u);
+  }
+  $('#newsOk').addEventListener('click', closeNews);
+  $('#news').addEventListener('click', e=>{ if(e.target.id==='news' && !newsMark) closeNews(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('#news').classList.contains('on')) closeNews(); });
 })();
 </script>
 </body>
